@@ -3,6 +3,7 @@ export type {
   Observation, NewGameOptions, CommandResult, PhaseObserver, CampaignBattle, BattleReport,
   Siege, SiegeObservation, CaptureDecision, CaptureOption, CaptureOutcome, Ruin,
 } from './types';
+export type { WarDeclarationForecast } from './warfare';
 export type { BattleOrder, BattleState, BattleFormation } from './combat';
 export type * from './combat/presentation';
 export { getBattleScene, observeBattleAbilities } from './battle-abilities';
@@ -19,7 +20,7 @@ export type { MapObservation } from './spectator';
 export { observeRoads, hasRoadEdge, roadDirection } from './roads';
 export type { RoadState, RoadObservation } from './roads';
 export type { AttunementCaster, AttunementObservation, FactionProgression, ProgressionObservation, VictoryProject, Victory } from './progression';
-export { getProgressionObservation } from './progression';
+export { describeProjectStatus, describeVictoryEvent, getProgressionObservation } from './progression';
 export type { MovementRoute, MovementPreview, MovementQuery } from './movement';
 export { isCityState } from './seats';
 export { CHARTER_CEILING_MAX, CHARTER_CEILING_MIN, CHARTER_FOCI, CHARTER_NAMES, CHARTER_RESERVE, charterFor } from './charters';
@@ -38,7 +39,7 @@ export { announceEpochs, epochConditionHolds, epochId, epochIndex, observeEpoch 
 export { ALLIANCE_OFFER_TURNS, allianceAcceptanceBlocker, allianceBetween, allianceProposalObjection, alliesOf, callAllies, emptyAlliances, MAX_ALLIANCES_PER_REALM, observeAlliances, validateAlliances } from './alliances';
 export type { Alliance, AllianceOffer, AllianceState, ObservedAllianceOffer, ObservedAlliances } from './alliances';
 export { landmarkAt, landmarks, landmarkYieldAt, LANDMARK_RULES, MAX_LANDMARKS, observeLandmarks } from './landmarks';
-export { clientGoodsOf, goodsPromised } from './clients';
+export { clientGoodsOf, clientTributeSchedule, clientTermsSchema, describePatronageRefusal, goodsPromised } from './clients';
 export { DEMAND_COOLDOWN_TURNS, DEMAND_STRENGTH_RATIO, demandBlocker, demandTribute, emptyDemands, garrisonStrengthAt, hasDemands, observeDemands, tributeOf, validateDemands } from './demands';
 export type { ObservedDemands, TributeDemand, TributeDemandQuote } from './demands';
 export { HIRE_COOLDOWN_TURNS, HIRED_UNIT_ID, cityStateKindOf, emptyHires, hasHires, hireBlocker, hireCompany, hiredUnitOf, hirePriceOf, observeHires, validateHires } from './hires';
@@ -50,6 +51,8 @@ export type { ObservedUnrest, UnrestRecord } from './unrest';
 export { SALVAGE_COIN, SALVAGE_KNOWLEDGE, hasSalvage } from './salvage';
 export { LEGITIMACY_BASE, LEGITIMACY_STRONG, LEGITIMACY_WEAK, legitimacyOf, legitimacyStanding, legitimacyUnrest, observeLegitimacy } from './legitimacy';
 export type { LegitimacyStanding, ObservedLegitimacy } from './legitimacy';
+export { MAX_TRADE_PER_REALM, TRADE_COIN_CAP, TRADE_OFFER_TURNS, TRADE_TERM, emptyTrade, tradeAcceptanceBlocker, tradeBetween, tradeCoin, tradeProposalObjection, validateTrade } from './trade';
+export type { ObservedTrade, ObservedTradeAgreement, ObservedTradeOffer, TradeAgreement, TradeOffer, TradeState } from './trade';
 export { MAP_SHARE_COOLDOWN_TURNS, emptyMapShares, hasMapShares, lastMapShare, mapShareBlocker, observeMapShares, shareMaps, validateMapShares } from './map-sharing';
 export type { MapShare, ObservedMapShare } from './map-sharing';
 export { DEPLOYMENTS, DEPLOYMENT_NAMES, DEPLOYMENT_TEXT, arrangedFormations, deploymentBlocker, deploymentOf, frontRank, hasDeployments, setDeployment, validateDeployments } from './deployment';

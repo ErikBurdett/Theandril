@@ -2,9 +2,12 @@ import type { ArmyView, GameState, Observation, Settlement } from './types';
 import { armyUnitId } from './army-composition';
 import { armyDomain } from './naval';
 import { getLandIndex } from './territory';
+import { landmarks, type Landmark } from './landmarks';
+import { rulesVersion } from './rules';
 
 /** Map presentation only. No rosters, orders, officers, economy or event history. */
 export interface MapObservation extends Pick<Observation, 'factionId' | 'width' | 'height' | 'cells' | 'factions' | 'wars'> {
+  landmarks?: Pick<Landmark, 'cell' | 'kindId'>[];
   armies: (Pick<ArmyView, 'id' | 'name' | 'factionId' | 'cell' | 'unitId' | 'domain' | 'carrierId'> & { formationCount?: number })[];
   settlements: (Pick<Settlement, 'id' | 'name' | 'factionId' | 'cell' | 'population'> & Partial<Pick<Settlement, 'buildings' | 'queue'>>)[];
   ruins: Pick<Observation['ruins'][number], 'id' | 'name' | 'cell'>[];
@@ -22,6 +25,7 @@ export function getSpectatorObservation(state: GameState, factionId: string): Ma
   const claims = getLandIndex(state);
   return {
     factionId, width: state.world.width, height: state.world.height,
+    ...(rulesVersion(state) >= 51 ? { landmarks: landmarks(state.world, rulesVersion(state)).map(({ cell, kindId }) => ({ cell, kindId })) } : {}),
     factions: state.factions.map(({ id, definitionId, name, color }) => ({ id, definitionId, name, color })),
     wars: state.wars.filter(pair => pair.includes(factionId)).map(pair => pair[0] === factionId ? pair[1] : pair[0]).sort(),
     armies: Object.values(state.armies).filter(army => !state.transports[army.id]).sort(byId).map(army => ({

@@ -1,0 +1,100 @@
+
+Running 19 tests using 1 worker
+
+(node:20) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [gameplay] › tests/gameplay/coalition-terms.spec.ts:48:3 › a patron reviews expiring oaths and releases one client at 1440px (3.5s)
+  ✓   2 [gameplay] › tests/gameplay/coalition-terms.spec.ts:48:3 › a patron reviews expiring oaths and releases one client at 390px (2.5s)
+  ✓   3 [gameplay] › tests/gameplay/coalition-terms.spec.ts:100:1 › the three-turn expiry warning opens on time (1.9s)
+  ✓   4 [gameplay] › tests/gameplay/coalition-terms.spec.ts:111:1 › watch can inspect an oath without being prompted to release it (1.7s)
+  ✓   5 [gameplay] › tests/gameplay/diplomacy.spec.ts:15:1 › review a funded peace package, receive AI acceptance, and restore the binding treaty (4.4s)
+  ✓   6 [gameplay] › tests/gameplay/diplomacy.spec.ts:55:1 › a human can accept an incoming proposal and receive its actual payment (1.6s)
+  ✓   7 [gameplay] › tests/gameplay/diplomacy.spec.ts:70:1 › an unfundable incoming offer explains its blocker and remains rejectable (1.6s)
+  ✓   8 [gameplay] › tests/gameplay/diplomacy.spec.ts:87:1 › a realm offers patronage, sees the oath it made and can release it (2.3s)
+  ✘   9 [gameplay] › tests/gameplay/diplomacy.spec.ts:115:1 › a city-state quotes its trade good while the player negotiates an oath (2.0s)
+(node:714) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  10 [gameplay] › tests/gameplay/diplomacy.spec.ts:136:1 › an accepted oath is visible to both realms, refuses war and survives a save (3.4s)
+  ✓  11 [gameplay] › tests/gameplay/guarantee.spec.ts:16:1 › read the guarantee a patron owes its client in Realm affairs and the journal (2.4s)
+  ✓  12 [gameplay] › tests/gameplay/guarantee.spec.ts:44:1 › read the goods a client city-state sends in Realm affairs (2.4s)
+  ✓  13 [gameplay] › tests/gameplay/unification-oaths.spec.ts:51:3 › a client can find its pledged seat and withdraw its decisive oath at 1440px (6.2s)
+  ✓  14 [gameplay] › tests/gameplay/unification-oaths.spec.ts:51:3 › a client can find its pledged seat and withdraw its decisive oath at 390px (3.9s)
+  ✘  15 [gameplay] › tests/gameplay/unification-oaths.spec.ts:116:1 › keeping that same oath lets the rival win at the round’s close (45.3s)
+(node:1238) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  16 [gameplay] › tests/gameplay/unification-oaths.spec.ts:133:3 › Accept an oath before a public bid and see whose hearths back it (10.6s)
+  ✓  17 [gameplay] › tests/gameplay/unification-oaths.spec.ts:133:3 › Refuse an oath before a public bid and see whose hearths back it (4.6s)
+  ✓  18 [gameplay] › tests/gameplay/unification-oaths.spec.ts:168:1 › an incoming oath links to an existing public bid before consent (3.0s)
+  ✓  19 [gameplay] › tests/gameplay/unification-oaths.spec.ts:183:1 › answer and renounce an oath from a known envoy whose realm is still beyond sight (3.5s)
+
+
+  1) [gameplay] › tests/gameplay/diplomacy.spec.ts:115:1 › a city-state quotes its trade good while the player negotiates an oath 
+
+    Error: locator.fill: Error: strict mode violation: getByRole('dialog', { name: 'Realm affairs', exact: true }).getByLabel('Term in turns') resolved to 2 elements:
+        1) <input min="5" max="30" step="1" value="10" required="" type="number"/> aka getByRole('spinbutton', { name: 'Supply term in turns' })
+        2) <input min="10" max="60" step="1" value="20" type="number"/> aka getByTestId('patronage-builder').getByRole('spinbutton', { name: 'Term in turns' })
+
+    Call log:
+      - waiting for getByRole('dialog', { name: 'Realm affairs', exact: true }).getByLabel('Term in turns')
+
+
+      127 |   await expect(quote).toContainText(`Each paid turn brings ${offering.amount} ${good}, up to ${19 * offering.amount}`);
+      128 |   await affairs.getByLabel('Tribute each turn').fill('0');
+    > 129 |   await affairs.getByLabel('Term in turns').fill('40');
+          |                                             ^
+      130 |   await expect(quote).toContainText('This oath carries no coin tribute.');
+      131 |   await expect(quote).toContainText(`Each turn before expiry brings ${offering.amount} ${good}, up to ${39 * offering.amount}`);
+      132 |   await affairs.getByRole('button', { name: 'Send offer', exact: true }).click();
+        at /home/telephoneheater/Work/Theandril/tests/gameplay/diplomacy.spec.ts:129:45
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/th-coalition-gameplay/diplomacy-a-city-state-quo-887e3-e-player-negotiates-an-oath-gameplay/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../tmp/th-coalition-gameplay/diplomacy-a-city-state-quo-887e3-e-player-negotiates-an-oath-gameplay/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/th-coalition-gameplay/diplomacy-a-city-state-quo-887e3-e-player-negotiates-an-oath-gameplay/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/th-coalition-gameplay/diplomacy-a-city-state-quo-887e3-e-player-negotiates-an-oath-gameplay/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [gameplay] › tests/gameplay/unification-oaths.spec.ts:116:1 › keeping that same oath lets the rival win at the round’s close 
+
+    Test timeout of 45000ms exceeded.
+
+    Error: locator.setInputFiles: Test timeout of 45000ms exceeded.
+    Call log:
+      - waiting for locator('input[type=file]')
+
+
+      36 |   const buffer = Buffer.from(await exportSave(serializeGame(state)));
+      37 |   await writeFile(test.info().outputPath(name), buffer);
+    > 38 |   await page.locator('input[type=file]').setInputFiles({ name, mimeType: 'application/gzip', buffer });
+         |   ^
+      39 |   await expect(page.getByTestId('feedback')).toContainText('Imported campaign');
+      40 |   return { patron, seat, turn: state.turn, offerId };
+      41 | }
+        at importOathCampaign (/home/telephoneheater/Work/Theandril/tests/gameplay/unification-oaths.spec.ts:38:3)
+        at /home/telephoneheater/Work/Theandril/tests/gameplay/unification-oaths.spec.ts:117:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/th-coalition-gameplay/unification-oaths-keeping--20f61-al-win-at-the-round’s-close-gameplay/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../tmp/th-coalition-gameplay/unification-oaths-keeping--20f61-al-win-at-the-round’s-close-gameplay/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/th-coalition-gameplay/unification-oaths-keeping--20f61-al-win-at-the-round’s-close-gameplay/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/th-coalition-gameplay/unification-oaths-keeping--20f61-al-win-at-the-round’s-close-gameplay/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [gameplay] › tests/gameplay/diplomacy.spec.ts:115:1 › a city-state quotes its trade good while the player negotiates an oath 
+    [gameplay] › tests/gameplay/unification-oaths.spec.ts:116:1 › keeping that same oath lets the rival win at the round’s close 
+  17 passed (1.9m)

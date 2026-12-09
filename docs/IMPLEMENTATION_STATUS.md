@@ -1,5 +1,47 @@
 # Theandril implementation status
 
+## Rivals’ oaths and declarations of war · 2026-12-09
+
+The Victory tab lists the next three public oaths to expire among known rival clients at peace with the player and opens their entries in Realm affairs. Before declaring war, players see which allies or patrons would join, which are bound to stay out, and which are already fighting. A declaration that would bring in another realm opens a keyboard-accessible review with the trade and supply consequences. In the generated Duskpress position, Ashen can fight Reedbound as well as its client and lose four coin a turn in trade, or wait one turn and win a forty-turn oath. [Playable turn 139](development/2026-12-09-rival-oaths/duskpress.theandril) · [Phone view](development/2026-12-09-rival-oaths/duskpress-war-390.png)
+
+A same-turn declaration against a trading partner, including a patron answering a call, can now be saved and reloaded before the next collection. Rules and save format remain at 83. Across two generated saves, all 222 forecasts matched the actual orders. The measured twelve-realm Standard, Long and Epic campaigns matched the previous turn counts, winners and final state hashes. All three ended through Prosperity. The next strategic question is whether AI patrons can gain *net* hearth support by courting a rival’s newly independent clients early enough to open a Unification bid. [Verification and limits](development/prompt-reports/2026-12-09-rival-oaths.md)
+
+## Envoys beyond sight · 2026-12-04
+
+Players can send a patronage offer from a realm’s last reported borders and see which hearth centers are actually in sight. Established AI coalitions use those reports when they have exhausted eligible partners in view. In a generated twelve-realm campaign with eight city-states, Morrow Spore inferred two Ashen hearths and sent an offer on turn 77. The player actually held four and can accept or decline on turn 78. [Playable position](development/2026-12-04-distant-envoys/distant-envoy.theandril)
+
+Across nine matched twelve-realm campaigns, distant envoys secured 87 agreements from 149 offers. All six Long and Epic comparisons gained at least one simultaneous client under their largest patron. None opened Unification. The Epic campaigns ended by Prosperity on turns 389, 325 and 339, with two seeds below the intended 350–400 range. Sable Steppe’s strongest Long position had 29 of 45 hearths. Even the two realms still free to receive an offer could supply only nine more. Expansion and the timing of existing oaths now matter to that coalition. Local rules/save 83, with existing victory thresholds and archive compatibility. Gates B, G and I remain open. [Verification and paired results](development/prompt-reports/2026-12-04-distant-envoys.md)
+
+## How long a coalition holds · 2026-12-04
+
+Both parties can price an oath before signing. Patrons see what each client still owes, which oaths expire first and which city-state goods accompany paid tribute. The three-turn reminder opens the actual oath. A generated turn-149 position gives the Ashen Compact five hearths and a choice about backing Mire Courts for forty turns. [Playable position](development/2026-12-03-coalition-terms/coalition-campaign.theandril) · [Mobile ledger](development/2026-12-03-coalition-terms/client-oaths-390.png)
+
+Realms with established backing favor the largest eligible supporter they can see and can ask for a forty-turn oath. Across nine matched twelve-realm campaigns, mean active oaths across the world rose from 1.77 to 1.96. No pair recorded a larger simultaneous roster for a single patron. In a separate twelve-realm game with eight city-states the peak rose from two clients to three. Eight of the nine headline outcomes were Prosperity and one was Attunement. None opened a Unification bid. The next political question is how a realm discovers another eligible partner when its court knows only distant or already sworn neighbors. Local rules/save 83. Existing commands, archive format and victory requirements carry forward. Gates B, G and I remain open. [Matched results](development/2026-12-03-coalition-terms/coalition-measurements.md) · [Checks and limits](development/prompt-reports/2026-12-04-coalition-terms.md)
+
+## Pledged hearths and rival Unification bids · 2026-12-03
+
+Local rules 83. A patronage offer now identifies how many of the player’s hearths would back the other realm. A sworn client can locate its seat from a public bid, see the support it can withdraw and review the existing renunciation order. Parties to a distant oath can answer and end it through Realm affairs while their territory stays hidden. The victory panel shows the current required count, and the history tome names the realm that withdrew. Two importable, authored positions reproduce both sides of the decision. The save format, command rules and victory thresholds carry forward. [Playable positions and verification](development/prompt-reports/2026-12-03-unification-oaths.md)
+
+All nine standard-map, twelve-realm measurements ended by Prosperity without a Unification bid. Rimehorn’s closest sampled coalition had 20 of the 41 hearths it needed, including 14 pledged by clients. The next political development priority is sustaining coalitions in generated play. Gates B, G and I remain open. [Pacing evidence](development/2026-12-03-unification-oaths/pacing-and-backing.json)
+
+## First hearth, landmarks and realm decisions · 2026-12-03
+
+Local development on the rules 83 checkout. The caravan quotes its first hearth and visible household plots, including cultural yield contributions. The selected plot opens for an explicit assignment after founding. Two seeded landmarks now have approved map silhouettes. Hearth-event deadlines and affordable defaults are visible from the HUD, and the decision list ranks supply loss and stalled orders above routine work. In the local rules 83 build, loss of a hearth now lapses its former owner’s pending decision and preserves save/reload. The three headline campaigns reproduce all prior rules 83 terminal hashes. The 17 MiB map atlas holds the new art. The player review identified these as first-play and readability improvements. Human playtest evidence remains open. [Verification and screenshots](development/prompt-reports/2026-12-03-first-hearth.md) · [Art review](art/reviews/LANDMARKS.md)
+
+## Trade agreements between realms (rules/save 83) — 2026-11-01
+
+M4's trade, the first agreement between realms. Two realms at peace agree
+a term of thirty turns in which each takes coin equal to the smaller
+realm's hearths, at most six, every turn; offers await three turns, a realm
+keeps at most four agreements and offers, war ends an agreement at once
+and ending early costs trust. Realm affairs offers, answers, lists and ends
+them; AI realms accept what nothing blocks and offer one every ten turns.
+New register, three commands, no content; save 83 loads older envelopes
+with none.
+The local headline ended by Prosperity on turns 222/299/378 for Standard/Long/Epic. The November packet records passing campaign and covering browser tests and seven failed unit tests. On December 3 the synthetic old-save fixtures were repaired and all 33 focused save, sight and trade tests passed. [Compatibility rerun](development/2026-12-03-first-hearth/legacy-fixtures.log).
+[Evidence](development/2026-11-01-trade/README.md),
+[ADR0118](architecture/0118-trade-agreements.md).
+
 ## AI surveys before the march — 2026-11-01
 
 M0's findings: the refused survey orders. The AI's batch now issues every

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { applyCommand, createGame, serializeGame, type GameCommand, type GameState } from '@theandril/sim';
 import { exportSave } from '@theandril/persistence';
-import { cityStateTradeFor, resourceById } from '@theandril/content';
+import { CITY_STATE_TRADE, resourceById } from '@theandril/content';
 import { refreshAuthoredSight } from '../../packages/test-fixtures/src/authored-land';
 import { openCampaignJournal, openRealmAffairs } from './ui-navigation';
 
@@ -50,13 +50,13 @@ test('read the goods a client city-state sends in Realm affairs', async ({ page 
   contact(state, city, player);
   issue(state, { type: 'proposeClient', factionId: player, targetFactionId: city, terms: { giftCoin: 40, tributeCoin: 6, termTurns: 12 } });
   issue(state, { type: 'respondClient', factionId: city, offerId: state.diplomacy.clientOffers[0]!.id, accept: true });
-  const goods = cityStateTradeFor(city)!, good = resourceById.get(goods.resourceId)!.name;
+  const goods = CITY_STATE_TRADE.find(entry => entry.cityStateId === city)!, good = resourceById.get(goods.resourceId)!.name;
   await page.goto('/');
   await page.waitForLoadState('networkidle');
   await page.locator('input[type=file]').setInputFiles({ name: 'trade-goods.theandril', mimeType: 'application/gzip', buffer: Buffer.from(await exportSave(serializeGame(state))) });
   await expect(page.getByTestId('feedback')).toContainText('Imported campaign');
   const affairs = await openRealmAffairs(page);
-  await expect(affairs.getByTestId('patronage')).toContainText(`(sends ${goods.amount} ${good} each turn)`);
+  await expect(affairs.getByTestId('patronage')).toContainText(`Each paid turn also brings ${goods.amount} ${good}.`);
   await page.screenshot({ path: test.info().outputPath('trade-goods.png') });
   const journal = await openCampaignJournal(page);
   await expect(journal).toContainText(`sends ${goods.amount} ${good} each turn the tribute is paid`);

@@ -1,0 +1,65 @@
+
+> theandril@0.1.0 test:unit /home/telephoneheater/Work/Theandril
+> vitest run --project unit
+
+
+ RUN  v4.1.11 /home/telephoneheater/Work/Theandril
+
+ ❯ |unit| apps/web/src/runtime-art.test.ts (5 tests | 3 failed) 709ms
+     × loads the unchanged published map and deferred battle atlas under / 305ms
+     × loads the unchanged published map and deferred battle atlas under /Theandril/ 129ms
+     × keeps deferred battle failure isolated and visible without changing approved declarations 71ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| apps/web/src/runtime-art.test.ts > approved renderer artwork deployment boundary > loads the unchanged published map and deferred battle atlas under /
+ FAIL  |unit| apps/web/src/runtime-art.test.ts > approved renderer artwork deployment boundary > loads the unchanged published map and deferred battle atlas under /Theandril/
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "Artwork unavailable; terrain variants use their original biome tile, other roles use generic or procedural fallback: landmark.witness_stair, landmark.drowned_causeway.",
++ ]
+
+ ❯ apps/web/src/runtime-art.test.ts:87:35
+     85|       expect(art.status.residentBytesEstimate).toBe(catalog.atlases.re…
+     86|       expect(decode).toHaveBeenCalledTimes(catalog.atlases.length);
+     87|       expect(art.status.warnings).toEqual([]);
+       |                                   ^
+     88|       expect(art.catalog).toEqual(catalog);
+     89|     } finally { art.destroy(); }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |unit| apps/web/src/runtime-art.test.ts > approved renderer artwork deployment boundary > keeps deferred battle failure isolated and visible without changing approved declarations
+AssertionError: expected [ …(2) ] to deeply equal [ StringContaining{…} ]
+
+- Expected
++ Received
+
+  [
+-   StringContaining "Atlas image hash mismatch: battle",
++   "Artwork unavailable; terrain variants use their original biome tile, other roles use generic or procedural fallback: landmark.witness_stair, landmark.drowned_causeway.",
++   "Battle artwork unavailable; recorded actions and role markers remain available: Error: Atlas image hash mismatch: battle",
+  ]
+
+ ❯ apps/web/src/runtime-art.test.ts:117:35
+    115|       await art.ensureBattle();
+    116|       expect(art.status.atlasPages).toBe(residentPages);
+    117|       expect(art.status.warnings).toEqual([expect.stringContaining('At…
+       |                                   ^
+    118|       expect(art.catalog).toEqual(catalog);
+    119|     } finally { art.destroy(); }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+
+ Test Files  1 failed | 316 passed (317)
+      Tests  3 failed | 2390 passed (2393)
+   Start at  22:10:22
+   Duration  31.52s (transform 42.64s, setup 0ms, import 246.71s, tests 374.60s, environment 31ms)
+
+ ELIFECYCLE  Command failed with exit code 1.

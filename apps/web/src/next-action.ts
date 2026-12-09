@@ -22,8 +22,13 @@ const CAUSE_LABELS: Readonly<Record<ActionCause, string>> = {
 const plural = (kind: ActionKind, count: number): string =>
   kind === 'army' ? count === 1 ? 'company' : 'companies' : count === 1 ? 'hearth' : 'hearths';
 
-/** One row per cause. Theater exceptions precede the ordinary idle-work queues;
- * other causes retain their count ordering rather than listing every actor. */
+const causePriority: Record<ActionCause, number> = {
+  'out-of-supply': 0, 'theater-attention': 1,
+  'route-interrupted': 2, 'posting-stalled': 2, 'patrol-stalled': 2, 'charter-stalled': 2,
+  'movement': 3, 'empty-queue': 3, 'households': 3,
+};
+
+/** Show attrition and disrupted orders before routine work, then the largest affected group. */
 export function actionGroups(candidates: ActionCandidates): ActionGroup[] {
   const groups: ActionGroup[] = [];
   for (const [kind, items] of [['army', candidates.armies], ['settlement', candidates.settlements], ['household', candidates.households]] as const) {
@@ -33,7 +38,7 @@ export function actionGroups(candidates: ActionCandidates): ActionGroup[] {
   }
   if (candidates.theaters.length) groups.push({ kind: 'theater', cause: 'theater-attention', count: candidates.theaters.length,
     label: `Defensive theaters need attention · ${candidates.theaters.length}` });
-  return groups.sort((a, b) => Number(b.kind === 'theater') - Number(a.kind === 'theater') || b.count - a.count || (a.label < b.label ? -1 : a.label > b.label ? 1 : 0));
+  return groups.sort((a, b) => causePriority[a.cause] - causePriority[b.cause] || b.count - a.count || (a.label < b.label ? -1 : a.label > b.label ? 1 : 0));
 }
 export type Direction = 1 | -1;
 export interface ShortcutBindings { army: string; settlement: string; turn: string }

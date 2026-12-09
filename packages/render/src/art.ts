@@ -1,6 +1,6 @@
 import { ImageSource, Spritesheet, Texture } from 'pixi.js';
 import { RESOURCES } from '../../content/src/resources';
-import { FACTION_ART_IDS, parseRuntimeCatalog, type RuntimeAsset, type RuntimeCatalog } from '@theandril/art-pipeline/runtime';
+import { FACTION_ART_IDS, LANDMARK_ART_IDS, parseRuntimeCatalog, type RuntimeAsset, type RuntimeCatalog } from '@theandril/art-pipeline/runtime';
 import { validateAtlasData } from './art-validation';
 import { validatePngDimensions } from './image-validation';
 import { TERRAIN_ART_IDS } from './terrain-variants';
@@ -11,7 +11,7 @@ import type { TileArtworkFit } from './tile-footprint';
 
 export { BIOME_ART_IDS } from './terrain-variants';
 export const BATTLE_UNIT_ART_IDS = ['colonist', 'scout', 'guard', 'spearman', 'heavy_infantry', 'skirmisher', 'arbalester', 'halberdier', 'cavalry', 'lancer', 'transport', 'coastal_warship', 'ocean_warship'].map(role => `battle.unit.${role}`);
-export const LIVE_ART_IDS = new Set<string>([...TERRAIN_ART_IDS, ...RESOURCES.flatMap(resource => [resource.id, resource.improvementId]), ...['granary', 'workshop', 'market', 'archive', 'harbor'].map(id => 'building.' + id), 'improvement.terraced_fields', 'improvement.managed_woodlot', 'improvement.quarry', 'improvement.reedworks', 'improvement.shore_fishery', 'improvement.spring_garden', 'improvement.polder', 'improvement.grove_archive', 'improvement.oreworks', 'improvement.tide_observatory', 'unit.guard', 'unit.scout', 'unit.colonist', 'unit.spearman', 'unit.heavy_infantry', 'unit.cavalry', 'settlement.village', 'settlement.town', 'settlement.city', 'map.ruin', 'character.waykeeper', ...FACTION_ART_IDS, ...Object.values(BATTLE_EFFECT_IDS), ...BATTLE_UNIT_ART_IDS]);
+export const LIVE_ART_IDS = new Set<string>([...TERRAIN_ART_IDS, ...LANDMARK_ART_IDS, ...RESOURCES.flatMap(resource => [resource.id, resource.improvementId]), ...['granary', 'workshop', 'market', 'archive', 'harbor'].map(id => 'building.' + id), 'improvement.terraced_fields', 'improvement.managed_woodlot', 'improvement.quarry', 'improvement.reedworks', 'improvement.shore_fishery', 'improvement.spring_garden', 'improvement.polder', 'improvement.grove_archive', 'improvement.oreworks', 'improvement.tide_observatory', 'unit.guard', 'unit.scout', 'unit.colonist', 'unit.spearman', 'unit.heavy_infantry', 'unit.cavalry', 'settlement.village', 'settlement.town', 'settlement.city', 'map.ruin', 'character.waykeeper', ...FACTION_ART_IDS, ...Object.values(BATTLE_EFFECT_IDS), ...BATTLE_UNIT_ART_IDS]);
 export interface ArtStatus {
   state: 'loading' | 'ready' | 'fallback'; message: string; atlasPages: number;
   residentBytesEstimate: number; downloadBytes: number; loadMs: number; warnings: string[];

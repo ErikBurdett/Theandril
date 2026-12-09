@@ -5,10 +5,13 @@ import { fileURLToPath } from 'node:url';
 import { BUILDINGS, IMPROVEMENTS, RESOURCES } from '../packages/content/src/index';
 import { cropImage, decodePng, parseAssetManifest, parseRuntimeCatalog, sha256, validateAsset } from '../packages/art-pipeline/src/index';
 import { measureOpaqueGeometry } from '../packages/render/src/tile-footprint';
+import { LANDMARK_ART_IDS } from '../packages/art-pipeline/src/runtime';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const catalog = parseRuntimeCatalog(JSON.parse(await readFile(resolve(root, 'assets/art/runtime/catalog.json'), 'utf8')));
-const ids = [...RESOURCES, ...IMPROVEMENTS, ...(process.argv.includes('--improvements-only') ? [] : BUILDINGS)].map(item => item.id).sort();
+const ids = [...RESOURCES, ...IMPROVEMENTS].map(item => item.id);
+if (!process.argv.includes('--improvements-only')) ids.push(...BUILDINGS.map(item => item.id), ...LANDMARK_ART_IDS);
+ids.sort();
 const records: Record<string, unknown> = {};
 const images = new Map<string, ReturnType<typeof decodePng>>();
 for (const id of ids) {
@@ -35,4 +38,4 @@ for (const id of ids) {
 const path = resolve(root, 'packages/render/src/improvement-geometry-data.json');
 await mkdir(dirname(path), { recursive: true });
 await writeFile(path, JSON.stringify({ schemaVersion: 1, assets: records }, null, 2) + '\n');
-console.log(`Measured exact opaque-frame unions for ${ids.length} approved improvement/civic assets.`);
+console.log(`Measured exact opaque-frame unions for ${ids.length} approved map props.`);

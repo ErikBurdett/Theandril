@@ -1,6 +1,6 @@
 import { createArmyFormation } from './army-composition';
 import { describe, expect, it } from 'vitest';
-import { checksum, FACTIONS, UNITS } from '@theandril/content';
+import { checksum, FACTIONS, HEARTH_EVENT_ANSWER_TURNS, UNITS } from '@theandril/content';
 import { isPassable, neighbors } from '@theandril/mapgen';
 import { conquestCampaign, CONQUEST_FIXTURE } from '../../test-fixtures/src/conquest-fixture';
 import { rebaseAuthoredLand, refreshAuthoredSight } from '../../test-fixtures/src/authored-land';
@@ -281,11 +281,16 @@ describe('settlement capture consequences', () => {
     fallen(state);
     expect(state.pendingCapture?.options.some(option => option.outcome === 'liberate')).toBe(true);
     expect(getObservation(state, player).factions.some(faction => faction.id === definition.id && faction.name === definition.name)).toBe(true);
+    const eventId = `event.${state.turn}.2`;
+    state.hearthEvents.pending.push({ id: eventId, factionId: rival, settlementId: townId, templateId: 'event.bumper_harvest', turn: state.turn, expiresTurn: state.turn + HEARTH_EVENT_ANSWER_TURNS });
+    expect(getObservation(state, rival).hearthEvents).toContainEqual(expect.objectContaining({ id: eventId }));
     capture(state, 'liberate');
     const town = requireTown(state);
     expect(town).toMatchObject({ factionId: definition.id, founderFactionId: definition.id, devastation: 10, occupationTurns: 1 });
     expect(state.armies[armyId]?.cell).not.toBe(town.cell);
     expect(getObservation(state, definition.id).settlements.some(other => other.id === townId)).toBe(true);
+    expect(state.hearthEvents.pending.some(item => item.id === eventId)).toBe(false);
+    expect(state.events.filter(item => item.type === 'hearth_event_lapsed')).toEqual([expect.objectContaining({ factionId: rival, cell: town.cell })]);
     expect(stateHash(deserializeGame(serializeGame(state)))).toBe(stateHash(state));
   });
 

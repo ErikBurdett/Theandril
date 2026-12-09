@@ -24,6 +24,7 @@ import { planDemand } from './demands';
 import { planHire } from './hires';
 import { planTaxes } from './taxes';
 import { planGarrisons } from './garrisons';
+import { answerTrade, proposeTrade } from './trade';
 /** Rules 81: how far a free land company walks for untouched ruins. */
 export const SALVAGE_REACH = 6;
 import { planRelics } from './relics';
@@ -97,6 +98,9 @@ export function planTurnWithReasons(view: Observation): AiPlan {
   // Rules 50: an alliance offer is answered before anything else is planned, as an oath is.
   const allied = answerAlliance(view);
   if (allied) return allied;
+  // Rules 83: a trade offer is answered the same way, before the turn's other work.
+  const dealing = answerTrade(view);
+  if (dealing) return dealing;
   const supplyAnswer = answerSupplyAccess(view);
   if (supplyAnswer) return supplyAnswer;
 
@@ -161,6 +165,7 @@ export function planTurnWithReasons(view: Observation): AiPlan {
   // Rules 63: a relic waiting in the hearth goes to the character with the strongest company.
   const relics = planRelics(view);
   const courting = minor ? null : proposeAlliance(view);
+  const trading = minor ? null : proposeTrade(view);
   // An occasional paid survey of ground the realm already holds; both are bounded
   // orders that travel with the turn rather than replacing its ordinary work.
   const survey = planArcaneSurvey(view, theater.heldArmyIds);
@@ -178,8 +183,8 @@ export function planTurnWithReasons(view: Observation): AiPlan {
   const surveyed = new Set((survey?.commands ?? []).flatMap(command => command.type === 'searchArcane' ? [command.armyId] : []));
   const depot = planDepot(view, new Set([...theater.heldArmyIds, ...surveyed]));
   const surveying = new Set([...surveyed, ...(depot?.commands ?? []).flatMap(command => command.type === 'buildDepot' ? [command.armyId] : [])]);
-  const plans: GameCommand[] = [...advancement.commands, ...wardenReturn.commands, ...(garrisons?.commands ?? []), ...(supplyPurchase?.commands ?? []), ...theater.commands, ...patrol.commands, ...(patronage?.commands ?? []), ...(demand?.commands ?? []), ...(hire?.commands ?? []), ...(taxes?.commands ?? []), ...(relics?.commands ?? []), ...(courting?.commands ?? []), ...(survey?.commands ?? []), ...(glassApproach?.commands ?? []), ...(expedition?.commands ?? []), ...(depot?.commands ?? [])];
-  const reasons: string[] = [...(hearthAnswers?.reasons ?? []), ...(shelter?.reasons ?? []), ...advancement.reasons, ...wardenReturn.reasons, ...(garrisons?.reasons ?? []), ...(supplyPurchase?.reasons ?? []), ...theater.reasons, ...patrol.reasons, ...(patronage?.reasons ?? []), ...(demand?.reasons ?? []), ...(hire?.reasons ?? []), ...(taxes?.reasons ?? []), ...(relics?.reasons ?? []), ...(courting?.reasons ?? []), ...(survey?.reasons ?? []), ...(glassApproach?.reasons ?? []), ...(expedition?.reasons ?? []), ...(depot?.reasons ?? [])];
+  const plans: GameCommand[] = [...advancement.commands, ...wardenReturn.commands, ...(garrisons?.commands ?? []), ...(supplyPurchase?.commands ?? []), ...theater.commands, ...patrol.commands, ...(patronage?.commands ?? []), ...(demand?.commands ?? []), ...(hire?.commands ?? []), ...(taxes?.commands ?? []), ...(relics?.commands ?? []), ...(courting?.commands ?? []), ...(trading?.commands ?? []), ...(survey?.commands ?? []), ...(glassApproach?.commands ?? []), ...(expedition?.commands ?? []), ...(depot?.commands ?? [])];
+  const reasons: string[] = [...(hearthAnswers?.reasons ?? []), ...(shelter?.reasons ?? []), ...advancement.reasons, ...wardenReturn.reasons, ...(garrisons?.reasons ?? []), ...(supplyPurchase?.reasons ?? []), ...theater.reasons, ...patrol.reasons, ...(patronage?.reasons ?? []), ...(demand?.reasons ?? []), ...(hire?.reasons ?? []), ...(taxes?.reasons ?? []), ...(relics?.reasons ?? []), ...(courting?.reasons ?? []), ...(trading?.reasons ?? []), ...(survey?.reasons ?? []), ...(glassApproach?.reasons ?? []), ...(expedition?.reasons ?? []), ...(depot?.reasons ?? [])];
   if (expeditionSavings > 0) reasons.push(`Retain ${expeditionSavings} coin toward a caravan, its ${view.growth!.founding.coinCost}-coin founding fee and the next hearth’s running costs; fund basic buildings while saving.`);
   const market = view.resources?.marketSettlementIds[0];
   const surplus = market ? view.resources?.stockpiles.filter(stock => stock.amount > 12).sort((a, b) => b.salePrice * (b.amount - 6) - a.salePrice * (a.amount - 6) || (a.resourceId < b.resourceId ? -1 : a.resourceId > b.resourceId ? 1 : 0))[0] : undefined;

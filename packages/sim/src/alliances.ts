@@ -105,40 +105,63 @@ export function renounceAlliance(state: GameState, factionId: string, allyId: st
   memory.trust = Math.max(-100, memory.trust - 25); memory.grievances = Math.min(100, memory.grievances + 20);
   return { ok: true, events: pairEvents(state, factionId, allyId, 'alliance_broken', `${nameOf(state, factionId)} renounced its alliance with ${nameOf(state, allyId)} before turn ${pact.expiresTurn}; the breach is remembered.`) };
 }
-/** Rules 50: the allies of a realm just declared war on enter the war, each unless an oath, a binding peace, a supply agreement or an alliance with the attacker binds it. */
-export function callAllies(state: GameState, attackerId: string, targetId: string, blockerFor: (allyId: string) => string | null): DomainEvent[] {
-  if (rulesVersion(state) < 50) return [];
-  const events: DomainEvent[] = [];
-  for (const allyId of alliesOf(state, targetId)) {
-    if (allyId === attackerId || atWar(state, allyId, attackerId)) continue;
-    const blocker = allianceBetween(state, allyId, attackerId) ? 'it is allied with both.' : blockerFor(allyId);
-    if (blocker) {
-      events.push(...[allyId, targetId, attackerId].map(factionId => ({ turn: state.turn, factionId, type: 'alliance_unanswered', message: `${nameOf(state, allyId)} could not answer ${nameOf(state, targetId)}'s call against ${nameOf(state, attackerId)}: ${blocker}` })));
+export interface DefensiveCall {
+  factionId: string;
+  role: 'ally' | 'patron';
+  outcome: 'joins' | 'blocked' | 'alreadyAtWar';
+  reason?: string;
+}
+
+/** Only the target's own allies and patron are called. A responder never
+ * summons its own allies. Both the declaration and its forecast use this list. */
+export function defensiveCalls(state: GameState, attackerId: string, targetId: string, role: DefensiveCall['role'], blockerFor: (id: string) => string | null): DefensiveCall[] {
+  if (rulesVersion(state) < (role === 'ally' ? 50 : 58)) return [];
+  const result: DefensiveCall[] = [];
+  const patron = role === 'patron' ? state.diplomacy.clients.find(bond => bond.clientId === targetId)?.patronId : undefined;
+  const candidates = role === 'ally' ? alliesOf(state, targetId) : patron ? [patron] : [];
+  for (const factionId of candidates) {
+    if (factionId === attackerId) continue;
+    if (atWar(state, factionId, attackerId)) {
+      result.push({ factionId, role, outcome: 'alreadyAtWar' });
       continue;
     }
-    state.wars.push(warPair(allyId, attackerId));
-    state.wars.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0);
-    // Rules 56: the call is kept while the war lasts, so the partner's peace ends it.
-    if (rulesVersion(state) >= 56) state.alliances.calls = [...state.alliances.calls, { allyId, attackerId, partnerId: targetId, turn: state.turn }].sort(byCall);
-    events.push(...[allyId, targetId, attackerId].map(factionId => ({ turn: state.turn, factionId, type: 'alliance_answered', message: `${nameOf(state, allyId)} enters the war against ${nameOf(state, attackerId)} beside its ally ${nameOf(state, targetId)}.` })));
+    const reason = allianceBetween(state, factionId, attackerId)
+      ? role === 'ally' ? 'it is allied with both.' : 'it is allied with the attacker.'
+      : blockerFor(factionId);
+    result.push(reason ? { factionId, role, outcome: 'blocked', reason } : { factionId, role, outcome: 'joins' });
+  }
+  return result;
+}
+
+function answerCalls(state: GameState, attackerId: string, targetId: string, calls: DefensiveCall[]): DomainEvent[] {
+  const events: DomainEvent[] = [];
+  for (const { factionId, role, outcome, reason } of calls) {
+    if (outcome === 'alreadyAtWar') continue;
+    const realm = nameOf(state, factionId), attacker = nameOf(state, attackerId), target = nameOf(state, targetId);
+    let type: string, message: string;
+    if (outcome === 'blocked') {
+      type = role === 'ally' ? 'alliance_unanswered' : 'patronage_unanswered';
+      message = role === 'ally' ? `${realm} could not answer ${target}'s call against ${attacker}: ${reason}`
+        : `${realm} could not stand for its client ${target} against ${attacker}: ${reason}`;
+    } else {
+      state.wars.push(warPair(factionId, attackerId));
+      state.wars.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0);
+      if (rulesVersion(state) >= 56) state.alliances.calls = [...state.alliances.calls, { allyId: factionId, attackerId, partnerId: targetId, turn: state.turn }].sort(byCall);
+      type = role === 'ally' ? 'alliance_answered' : 'patronage_answered';
+      message = role === 'ally' ? `${realm} enters the war against ${attacker} beside its ally ${target}.`
+        : `${realm} enters the war against ${attacker} for its client ${target}.`;
+    }
+    for (const recipient of [factionId, targetId, attackerId]) events.push({ turn: state.turn, factionId: recipient, type, message });
   }
   return events;
 }
-/** Rules 58: the patron of a realm just declared war on enters the war as its
- * guarantor, unless an oath, a binding peace, a supply agreement or an
- * alliance with the attacker binds it; the call is kept like an ally's, so the
- * client's peace ends the patron's war and the patron's own peace releases it. */
-export function callPatron(state: GameState, attackerId: string, clientId: string, blockerFor: (patronId: string) => string | null): DomainEvent[] {
-  if (rulesVersion(state) < 58) return [];
-  const bond = state.diplomacy.clients.find(item => item.clientId === clientId);
-  if (!bond || bond.patronId === attackerId || atWar(state, bond.patronId, attackerId)) return [];
-  const patronId = bond.patronId;
-  const blocker = allianceBetween(state, patronId, attackerId) ? 'it is allied with the attacker.' : blockerFor(patronId);
-  if (blocker) return [patronId, clientId, attackerId].map(factionId => ({ turn: state.turn, factionId, type: 'patronage_unanswered', message: `${nameOf(state, patronId)} could not stand for its client ${nameOf(state, clientId)} against ${nameOf(state, attackerId)}: ${blocker}` }));
-  state.wars.push(warPair(patronId, attackerId));
-  state.wars.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0);
-  state.alliances.calls = [...state.alliances.calls, { allyId: patronId, attackerId, partnerId: clientId, turn: state.turn }].sort(byCall);
-  return [patronId, clientId, attackerId].map(factionId => ({ turn: state.turn, factionId, type: 'patronage_answered', message: `${nameOf(state, patronId)} enters the war against ${nameOf(state, attackerId)} for its client ${nameOf(state, clientId)}.` }));
+
+export function callAllies(state: GameState, attackerId: string, targetId: string, blockerFor: (id: string) => string | null): DomainEvent[] {
+  return answerCalls(state, attackerId, targetId, defensiveCalls(state, attackerId, targetId, 'ally', blockerFor));
+}
+
+export function callPatron(state: GameState, attackerId: string, targetId: string, blockerFor: (id: string) => string | null): DomainEvent[] {
+  return answerCalls(state, attackerId, targetId, defensiveCalls(state, attackerId, targetId, 'patron', blockerFor));
 }
 /** Rules 56: a peace between two realms settles the calls around it. An ally that
  * made its own peace with the attacker is released from its call; and every ally

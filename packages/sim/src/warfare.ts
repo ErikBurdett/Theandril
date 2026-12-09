@@ -7,9 +7,9 @@ import { automaticBattleAbilities, createBattleAbilityState } from './battle-abi
 import type { BattleFactObserver } from './combat/presentation';
 import type { BattleFormation, BattleOrder } from './combat';
 import type { Army, ArmyFormation, CampaignBattle, CommandResult, DomainEvent, GameState } from './types';
-import { indexes, updateSight } from './visibility';
+import { armyInSight, indexes, updateSight } from './visibility';
 import { declareWarObjection, recordWar } from './diplomacy';
-import { allianceBetween, callAllies, callPatron } from './alliances';
+import { allianceBetween, callAllies, callPatron, defensiveCalls, type DefensiveCall } from './alliances';
 import { doctrineEffects } from './progression';
 
 import { armyCanAttack, armySight, armyStrength } from './army-composition';
@@ -39,27 +39,45 @@ export function atWar(state: GameState, first: string, second: string): boolean 
 const supplyBinds = (state: GameState, a: string, b: string): string | null =>
   state.supplyAccess.agreements.some(agreement => agreement.expiresTurn > state.turn && ((agreement.buyerId === a && agreement.providerId === b) || (agreement.buyerId === b && agreement.providerId === a)))
     ? 'a supply agreement binds the realms.' : null;
+export interface WarDeclarationForecast { blocker: string | null; responders: DefensiveCall[] }
+
+function declarationBlocker(state: GameState, attackerId: string, targetId: string, hasContact: () => boolean): string | null {
+  if (attackerId === targetId) return 'A faction cannot declare war on itself.';
+  if (atWar(state, attackerId, targetId)) return 'These factions are already at war.';
+  const objection = declareWarObjection(state, attackerId, targetId);
+  if (objection) return objection;
+  if (allianceBetween(state, attackerId, targetId)) return 'Allied realms do not make war on each other. Renounce the alliance first.';
+  return hasContact() ? null : 'Scout a faction before declaring war.';
+}
+
+const defensiveObjection = (state: GameState, defenderId: string, attackerId: string) =>
+  declareWarObjection(state, defenderId, attackerId) ?? supplyBinds(state, defenderId, attackerId);
+
+export function forecastWarDeclaration(state: GameState, attackerId: string, targetId: string, hasContact: boolean, strategicBlocker: string | null): WarDeclarationForecast {
+  const blocker = strategicBlocker ?? declarationBlocker(state, attackerId, targetId, () => hasContact);
+  if (blocker) return { blocker, responders: [] };
+  const objection = (id: string) => defensiveObjection(state, id, attackerId);
+  return { blocker: null, responders: [...defensiveCalls(state, attackerId, targetId, 'ally', objection), ...defensiveCalls(state, attackerId, targetId, 'patron', objection)] };
+}
+
 export function declareCampaignWar(state: GameState, factionId: string, targetFactionId: string): CommandResult {
   const target = state.factions.find(faction => faction.id === targetFactionId);
   const faction = state.factions.find(item => item.id === factionId);
   if (!faction || !target) return fail('Unknown faction.');
-  if (factionId === targetFactionId) return fail('A faction cannot declare war on itself.');
-  if (atWar(state, factionId, targetFactionId)) return fail('These factions are already at war.');
-  const objection = declareWarObjection(state, factionId, targetFactionId);
-  if (objection) return fail(objection);
-  // Rules 50: allies do not make war on each other.
-  if (allianceBetween(state, factionId, targetFactionId)) return fail('Allied realms do not make war on each other. Renounce the alliance first.');
-  const visible = indexes(state).visible.get(factionId);
-  const hasContact = Object.values(state.armies).some(army => !state.transports[army.id] && army.factionId === targetFactionId && visible?.has(army.cell))
-    || Object.values(state.settlements).some(town => town.factionId === targetFactionId && visible?.has(town.cell));
-  if (!hasContact) return fail('Scout a faction before declaring war.');
+  const blocker = declarationBlocker(state, factionId, targetFactionId, () => {
+    const visible = indexes(state).visible.get(factionId);
+    if (!visible) return false;
+    return Object.values(state.armies).some(army => army.factionId === targetFactionId && armyInSight(state, visible, army))
+      || Object.values(state.settlements).some(town => town.factionId === targetFactionId && visible.has(town.cell));
+  });
+  if (blocker) return fail(blocker);
   state.wars.push(warPair(factionId, targetFactionId));
   state.wars.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0);
   recordWar(state, factionId, targetFactionId);
   // Rules 50: the target's allies answer, each unless an oath, a binding peace or a supply agreement with the attacker binds it.
-  const answered = callAllies(state, factionId, targetFactionId, allyId => declareWarObjection(state, allyId, factionId) ?? supplyBinds(state, allyId, factionId));
+  const answered = callAllies(state, factionId, targetFactionId, id => defensiveObjection(state, id, factionId));
   // Rules 58: the target's patron stands for its client the same way.
-  answered.push(...callPatron(state, factionId, targetFactionId, patronId => declareWarObjection(state, patronId, factionId) ?? supplyBinds(state, patronId, factionId)));
+  answered.push(...callPatron(state, factionId, targetFactionId, id => defensiveObjection(state, id, factionId)));
   for (const [a, b] of state.wars) if ((a === factionId || b === factionId) && answered.some(event => (event.type === 'alliance_answered' || event.type === 'patronage_answered') && event.factionId === (a === factionId ? b : a))) recordWar(state, a, b);
   return { ok: true, events: [
     { turn: state.turn, type: 'war_declared', factionId, message: `${faction.name} declared war on ${target.name}.` },

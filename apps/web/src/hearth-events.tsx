@@ -11,9 +11,9 @@ export function HearthEvents({ view, busy, issue }: { view: Observation; busy: b
   return <section className="hearth-events" aria-label="Hearth events" data-testid="hearth-events">
     <h3>Hearth events</h3>
     {events.map(event => <article key={event.id} className="hearth-event" aria-label={`${event.name} at ${event.settlementName}`}>
-      <h4>{event.name} <small>at {event.settlementName}, turn {event.turn}{event.followsFrom ? `, following ${event.followsFrom.toLowerCase()}` : ''}</small></h4>
+      <h4 id={event.id} tabIndex={-1}>{event.name} <small>at {event.settlementName}, turn {event.turn}{event.followsFrom ? `, following ${event.followsFrom.toLowerCase()}` : ''}</small></h4>
       <p>{event.text}</p>
-      <p className="muted">Answer by turn {event.expiresTurn}; left unanswered, {event.choices[0]!.label.toLowerCase()} is taken.</p>
+      <p className="muted">Answer before turn {event.expiresTurn}. Current default: {event.defaultChoiceLabel}.</p>
       <div className="offer-responses">
         {event.choices.map((choice, index) => <button key={choice.id} className={index === 0 ? 'primary' : undefined} disabled={busy || Boolean(choice.blocker)} title={choice.blocker ?? choice.description}
           aria-label={`${choice.label}: ${event.name} at ${event.settlementName}`} aria-describedby={`${event.id}-${choice.id}`}

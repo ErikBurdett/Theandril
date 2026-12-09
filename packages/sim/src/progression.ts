@@ -4,6 +4,7 @@ import { isPassable } from '@theandril/mapgen';
 import type { CommandResult, DomainEvent, GameState } from './types';
 import { rulesVersion } from './rules';
 import { arcaneSites, controllingSettlement } from './arcane-sites';
+import { patronOf } from './clients';
 
 const id = z.string().min(1).max(100).regex(/^[a-z][a-z0-9_.-]*$/);
 const turn = z.number().int().min(1).max(1_000_000);
@@ -36,13 +37,24 @@ export interface AttunementObservation {
   eligibleSettlementIds: string[];
   blockers: string[];
 }
+interface ClientPledge {
+  bidId: string;
+  patronId: string;
+  /** The viewing client's own capital anchors the oath on its map. */
+  settlementId: string;
+  held: number;
+  required: number;
+  pledged: number;
+  heldAfterWithdrawal: number;
+  pivotal: boolean;
+}
 export interface ProgressionObservation extends FactionProgression {
   technologyChoices: (Choice & { knowledgeCost: number; requires: string[]; branch: ResearchBranch })[];
   institutionChoices: (Choice & { coinCost: number })[];
   doctrineChoices: (Choice & { coinCost: number })[];
   project: { id: string; name: string; description: string; coinCost: number; activeTurns: number; eligibleSettlementIds: string[]; blockers: string[] };
   /** Rules 19 and later; absent under historical rules. */
-  unification?: { id: string; name: string; description: string; requiredTurns: number; held: number; own: number; pledged: number; total: number; minimum: number; blockers: string[] };
+  unification?: { id: string; name: string; description: string; requiredTurns: number; held: number; own: number; pledged: number; total: number; minimum: number; required: number; blockers: string[]; clientPledge?: ClientPledge };
   /** Rules 38 and later: the third path exists in this campaign. */
   attunementAvailable?: true;
   /** Rules 38 and later, once the realm has any arcane standing — a researched
@@ -62,6 +74,23 @@ const NO_CASTER = 'No Waykeeper of the second degree stands at the host.';
 const HOST_FELL = 'The host capital fell; the unification bid ended.';
 const MAJORITY_LOST = 'The realm no longer holds two thirds of the world’s hearths; the unification bid ended.';
 const MAJORITY_LOST_V20 = 'The realm no longer holds a majority of hearths; the unification bid ended.';
+const SUPPORT_LOST = 'The realm lost the hearth support it needed, so the unification bid ended.';
+/** Sealed records use the same reason for losing the minimum count or the required share. */
+export function describeProjectStatus(reason: string): string {
+  return reason === MAJORITY_LOST || reason === MAJORITY_LOST_V20 ? SUPPORT_LOST : reason;
+}
+export function describeVictoryEvent({ type, message }: DomainEvent): string {
+  if (type === 'victory_project_cancelled') {
+    for (const reason of [MAJORITY_LOST, MAJORITY_LOST_V20]) {
+      if (message.endsWith(': ' + reason)) return message.slice(0, -reason.length) + SUPPORT_LOST;
+    }
+  }
+  // Opening and closing proclamations record the bidder's *own* hearths.
+  if (type === 'victory_project_started' || type === 'campaign_victory') {
+    return message.replace(/(claims|achieved) Unification, holding (?=\d+ of \d+ hearths\b)/, '$1 Unification, directly holding ');
+  }
+  return message;
+}
 const majorityLost = (state: GameState) => rulesVersion(state) < 21 ? MAJORITY_LOST_V20 : MAJORITY_LOST;
 const campaignProfile = (state: GameState) => (rulesVersion(state) < 8 ? LEGACY_CAMPAIGN_PACES : rulesVersion(state) === 8 ? SCHEMA8_CAMPAIGN_PACES : rulesVersion(state) < 18 ? SCHEMA17_CAMPAIGN_PACES : rulesVersion(state) < 21 ? SCHEMA20_CAMPAIGN_PACES : rulesVersion(state) < 22 ? SCHEMA21_CAMPAIGN_PACES : rulesVersion(state) < 44 ? SCHEMA43_CAMPAIGN_PACES : CAMPAIGN_PACES)[state.pace];
 
@@ -117,12 +146,14 @@ function hearthCounts(state: GameState): { total: number; counts: Map<string, nu
 const supported = (standing: { counts: Map<string, number>; pledged: Map<string, number> }, factionId: string): number =>
   (standing.counts.get(factionId) ?? 0) + (standing.pledged.get(factionId) ?? 0);
 const unificationProfile = (state: GameState) => rulesVersion(state) < 21 ? SCHEMA20_UNIFICATION_VICTORY : UNIFICATION_VICTORY;
+/** A bid must strictly exceed the share, including when the division is exact. */
+const requiredHearthShare = (state: GameState, total: number) => Math.floor(rulesVersion(state) >= 21 ? total * 2 / 3 : total / 2) + 1;
 function unificationBlockers(state: GameState, factionId: string, standing = hearthCounts(state)): string[] {
   const held = supported(standing, factionId), blockers: string[] = [], modern = rulesVersion(state) >= 21;
   const profile = unificationProfile(state);
   if (held < profile.minimumSettlements) blockers.push(`Hold at least ${profile.minimumSettlements} hearths (you hold ${held}).`);
   // Rules 19–20 asked for a simple majority; wider rules-21 realms ask for two thirds.
-  if (modern ? held * 3 <= standing.total * 2 : held * 2 <= standing.total) blockers.push(modern ? `Hold more than two thirds of all ${standing.total} hearths (you hold ${held}).` : `Hold more than half of all ${standing.total} hearths (you hold ${held}).`);
+  if (held < requiredHearthShare(state, standing.total)) blockers.push(modern ? `Hold more than two thirds of all ${standing.total} hearths (you hold ${held}).` : `Hold more than half of all ${standing.total} hearths (you hold ${held}).`);
   const capital = state.land.capitals[factionId];
   if (!capital || state.settlements[capital]?.factionId !== factionId) blockers.push('Hold a capital to host the bid.');
   return blockers;
@@ -248,12 +279,32 @@ function arcaneStanding(state: GameState, factionId: string): boolean {
     || state.projects.some(project => project.factionId === factionId && isAttunement(project))
     || Object.values(state.characters).some(character => character.factionId === factionId && !character.dead && character.definitionId === 'character.waykeeper');
 }
+/** A sworn client sees its own leverage while its patron has a public bid.
+ * Reuse the standing already counted for this observation. The tally names
+ * neither other clients' holdings nor their locations. */
+function observeClientPledge(state: GameState, factionId: string, standing: ReturnType<typeof hearthCounts>, required: number): ClientPledge | undefined {
+  if (!state.projects.length || state.victory || rulesVersion(state) < 22) return;
+  const bond = patronOf(state, factionId);
+  if (!bond) return;
+  const bid = state.projects.find(project => project.factionId === bond.patronId && isUnification(project) && project.status === 'active');
+  if (!bid || state.settlements[bid.settlementId]?.factionId !== bond.patronId) return;
+  const settlementId = state.land.capitals[factionId];
+  if (!settlementId || state.settlements[settlementId]?.factionId !== factionId) return;
+  const held = supported(standing, bond.patronId);
+  const pledged = standing.counts.get(factionId) ?? 0;
+  const heldAfterWithdrawal = held - pledged;
+  return { bidId: bid.id, patronId: bond.patronId, settlementId, held, required, pledged, heldAfterWithdrawal,
+    pivotal: held >= required && heldAfterWithdrawal < required };
+}
 function unificationObservation(state: GameState, factionId: string) {
   const standing = hearthCounts(state);
   const profile = unificationProfile(state);
+  const required = Math.max(profile.minimumSettlements, requiredHearthShare(state, standing.total));
+  const clientPledge = observeClientPledge(state, factionId, standing, required);
   return { id: profile.id, name: profile.name, description: profile.description, requiredTurns: campaignProfile(state).projectActiveTurns,
     held: supported(standing, factionId), own: standing.counts.get(factionId) ?? 0, pledged: standing.pledged.get(factionId) ?? 0,
-    total: standing.total, minimum: profile.minimumSettlements, blockers: unificationBlockers(state, factionId, standing) };
+    total: standing.total, minimum: profile.minimumSettlements, required, blockers: unificationBlockers(state, factionId, standing),
+    ...(clientPledge ? { clientPledge } : {}) };
 }
 export function chooseProgression(state: GameState, factionId: string, kind: 'research' | 'adoptInstitution' | 'adoptDoctrine', choiceId: string): CommandResult {
   const view = getProgressionObservation(state, factionId);

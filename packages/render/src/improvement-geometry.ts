@@ -10,7 +10,7 @@ type MapAsset = Pick<RuntimeAsset, 'id' | 'atlasId' | 'nativeResolution' | 'pivo
 /** Exact offline all-frame union. Original textures and pivots stay untouched;
  * a changed atlas, approval or frame rectangle uses the safe full-canvas fit. */
 export function registeredImprovementFit(asset: MapAsset, atlasHash: string): TileArtworkFit | undefined {
-  if (!asset.id.startsWith('improvement.') && !asset.id.startsWith('building.') && !asset.id.startsWith('resource.')) return;
+  if (!/^(improvement|building|resource|landmark)\./.test(asset.id)) return;
   const record = records[asset.id];
   if (!record || record.atlasHash !== atlasHash || record.atlasId !== asset.atlasId || record.approvalHash !== asset.review.inputHash
     || record.native[0] !== asset.nativeResolution.width || record.native[1] !== asset.nativeResolution.height

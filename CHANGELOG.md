@@ -2,6 +2,8 @@
 
 ## 0.1.0 — unreleased
 
+Rules/save 83 adds thirty-turn trade agreements between realms at peace. Players can inspect a founding site, assign its first household, and discover the Drowned Causeway and Witness Stair. Realm affairs now shows who would answer a declaration of war, how much trade it puts at risk, and whose hearths a patronage offer would pledge. The Victory tab links to expiring rival oaths. The measured twelve-realm Standard, Long and Epic campaigns ended at turns 213, 305 and 389. [Playable Duskpress campaign](docs/development/2026-12-09-rival-oaths/duskpress.theandril)
+
 AI realms issue their survey missions before any march of the same turn, so a march no longer charts the surveyed ground first and the survey is no longer refused. AI only. Every measured course issues 0 refused orders; headline pacing 402 / 307 / 199, the Epic course two turns over its nominal band on the redraw (recorded, not re-priced), the other seeds 331 / 359, 288 / 284, 200 / 203 and proxies 334 / 423 / 295 / 200 within their bounds; the chronicle pin at 57 holds.
 
 AI realms now hold an office: when the Keeper of the Roll is vacant, a surveyor already serves and the treasury holds two hundred coin, a second surveyor is appointed to sit, and the office planner seats a sitting surveyor once another rides. AI only; no rule or save change. Headline pacing 350 / 281 / 199, all three courses in band with the Epic course at the bottom of its band (384 / 291 / 205 before the planner); the other seeds 331 / 359, 288 / 284, 200 / 203, one Epic seed nineteen under; proxies 334 / 412 / 295 / 200 within their bounds; the chronicle pin at 57 holds.

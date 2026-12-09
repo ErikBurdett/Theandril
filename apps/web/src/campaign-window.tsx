@@ -2,15 +2,19 @@ import { useEffect, useId, useRef, type ReactNode } from 'react';
 
 /** One native management window; the world stays mounted and the browser owns
  * focus containment. Inspection never issues a campaign command. */
-export function CampaignWindow({ title, subtitle, children, close, returnFocus }: {
-  title: string; subtitle?: string; children: ReactNode; close: () => void; returnFocus?: HTMLElement | null;
+export function CampaignWindow({ title, subtitle, children, close, returnFocus, initialFocusId }: {
+  title: string; subtitle?: string; children: ReactNode; close: () => void; returnFocus?: HTMLElement | null; initialFocusId?: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const titleId = useId();
+  const openingFocus = useRef(initialFocusId);
   useEffect(() => {
     const element = dialog.current, previous = document.activeElement;
-    element?.showModal(); heading.current?.focus({ preventScroll: true });
+    element?.showModal();
+    const target = openingFocus.current && document.getElementById(openingFocus.current);
+    if (target && element?.contains(target)) target.focus();
+    else heading.current?.focus({ preventScroll: true });
     return () => {
       element?.close();
       // A child window may already own focus. Never steal it during a switch.

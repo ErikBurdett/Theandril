@@ -7,7 +7,7 @@ async function begin(page: Page, seed: string) {
   await page.getByRole('spinbutton', { name: 'Faction count', exact: true }).fill('2');
   await page.getByRole('spinbutton', { name: 'City-states', exact: true }).fill('0');
   await page.getByRole('button', { name: 'Begin campaign', exact: true }).click();
-  await expect(page.getByTestId('feedback')).toHaveText('◆Your people await a hearth. Select the caravan and found your first settlement.');
+  await expect(page.getByTestId('feedback')).toHaveText('◆Your people await a hearth. Review the land under your caravan or scout another site.');
   await expect(page.getByRole('button', { name: 'End turn', exact: true })).toBeEnabled();
   await expect(page.getByTestId('turn-counter')).toHaveText('Turn 1');
   expect(await page.evaluate(() => typeof window.__THEANDRIL__)).toBe('undefined');

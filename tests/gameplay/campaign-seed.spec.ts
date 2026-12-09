@@ -86,3 +86,22 @@ test('an invalid custom seed leaves the existing campaign intact', async ({ page
   expect(await snapshot(page)).toEqual(first);
   await expect(page.getByRole('button', { name: 'End turn', exact: true })).toBeEnabled();
 });
+
+test('the opening starts the selected culture with the displayed campaign settings', async ({ page }, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const quickStart = page.getByRole('button', { name: 'Play as Ashen Compact' });
+  await expect(quickStart).toBeInViewport();
+  await expect(quickStart).toHaveAccessibleDescription(/Standard world · Continents · 12 major realms · 8 city-states/);
+  await page.screenshot({ path: info.outputPath('opening-390.png') });
+  await page.getByRole('combobox', { name: 'Player faction', exact: true }).selectOption('faction.iron_covenant');
+  await page.getByRole('combobox', { name: 'World size', exact: true }).selectOption('tiny');
+  await seedInput(page).fill('20260905');
+  const chosen = page.getByRole('button', { name: 'Play as Iron Covenant' });
+  await expect(chosen).toHaveAccessibleDescription(/Tiny world/);
+  await chosen.click();
+  await expect(page.getByTestId('turn-counter')).toHaveText('Turn 1');
+  const view = await page.evaluate(() => window.__THEANDRIL__!.getSummary()!);
+  expect(view.seed).toBe(20260905);
+  expect(view.factions.find(faction => faction.id === view.factionId)?.definitionId).toBe('faction.iron_covenant');
+});

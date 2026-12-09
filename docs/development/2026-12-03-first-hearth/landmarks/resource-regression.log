@@ -1,0 +1,11 @@
+
+Running 4 tests using 1 worker
+
+(node:20) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [gameplay] › tests/gameplay/resources-overview.spec.ts:40:1 › a generated grain deposit becomes paid worked grange art, produces stocks and sells through a saved narrow market (7.6s)
+  ✓  2 [gameplay] › tests/gameplay/resources-overview.spec.ts:92:1 › political overview and realm filters change only the map presentation, with an accessible narrow legend (2.2s)
+  ✓  3 [gameplay] › tests/gameplay/resources-overview.spec.ts:129:1 › political mode and a selected realm filter persist while an actual battle temporarily hides the map controls (3.0s)
+  ✓  4 [gameplay] › tests/gameplay/tile-footprints.spec.ts:126:1 › a previously scouted empty foreign field does not reveal its later improvement while zooming and inspecting fog (2.4s)
+
+  4 passed (16.1s)

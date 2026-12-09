@@ -29,6 +29,50 @@ function nextToCenter(state: GameState): number { return state.land.settlements[
 function improve(state: GameState, cell: number, improvementId = 'improvement.terraced_fields'): void { issue(state, { type: 'improveTile', factionId: player, settlementId: townId, cell, improvementId }); }
 
 describe('territory, worked land and persistent cultivation', () => {
+  it('counts distant hearths from witnessed claims through fog and save, until the claims are revisited', () => {
+    const state = scenario(), town = state.settlements[townId]!;
+    const claims = state.land.settlements[townId]!.claimed;
+    const report = (game: GameState) => getObservation(game, rival).factions.find(realm => realm.id === player);
+    expect(report(state)).toBeUndefined();
+    for (const cell of claims.slice(0, 3)) {
+      updateSight(state, rival, cell, 0, 1);
+      updateSight(state, rival, cell, 0, -1);
+    }
+    const hash = stateHash(state);
+    expect(report(state)?.rememberedHearths).toBe(1);
+    expect(withRules(state, 21, () => report(state))).not.toHaveProperty('rememberedHearths');
+    expect(getObservation(state, rival).settlements.some(item => item.id === townId)).toBe(false);
+    expect(stateHash(state)).toBe(hash);
+    expect(report(restore(state))).toEqual(report(state));
+    updateSight(state, rival, town.cell, 0, 1);
+    expect(getObservation(state, rival).settlements.some(item => item.id === townId)).toBe(true);
+    expect(report(state)).not.toHaveProperty('rememberedHearths');
+    updateSight(state, rival, town.cell, 0, -1);
+    // The raze occurs entirely outside the observer's sight.
+    indexes(state).settlements.delete(town.cell);
+    delete state.settlements[townId];
+    handleLandCapture(state, townId, player);
+    expect(report(state)?.rememberedHearths).toBe(1);
+    for (const cell of claims) updateSight(state, rival, cell, 0, 1);
+    expect(report(state)?.rememberedHearths).toBeUndefined();
+  });
+
+  it('withholds a disputed hearth from both banners until its conflicting border reports agree', () => {
+    const state = scenario(), claims = state.land.settlements[townId]!.claimed;
+    const [first, second] = claims.filter(cell => cell !== state.settlements[townId]!.cell);
+    for (const cell of [first!, second!]) {
+      updateSight(state, rival, cell, 0, 1);
+      updateSight(state, rival, cell, 0, -1);
+    }
+    const oldReport = state.land.known[rival]![first!]!;
+    // Two districts of one hearth may still remember different owners after a transfer.
+    oldReport.factionId = rival;
+    const disputed = getObservation(state, rival);
+    expect(disputed.factions.every(realm => realm.rememberedHearths === undefined)).toBe(true);
+    updateSight(state, rival, first!, 0, 1);
+    expect(getObservation(state, rival).factions.find(realm => realm.id === player)?.rememberedHearths).toBe(1);
+  });
+
   it('initializes disjoint claims and capitals without changing generated geography, and exposes only owned city details', () => {
     const state = scenario(), before = stateHash(state), own = view(state);
     expect(own).toMatchObject({ stage: 'colony', isCapital: true, claimRadius: 2, claimCapacity: null, workerCapacity: 1, worked: [], work: null });

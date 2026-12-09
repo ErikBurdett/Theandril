@@ -1,0 +1,47 @@
+import { fileURLToPath } from 'node:url';
+import { expect, test } from '@playwright/test';
+import { closeManagement, openCampaignJournal, openRealmAffairs } from '../gameplay/ui-navigation';
+
+const position = fileURLToPath(new URL('../../docs/development/2026-12-09-rival-oaths/duskpress.theandril', import.meta.url));
+
+test('follow a rival oath from Victory and settle a guarantor’s trade after reloading the declaration', async ({ page }, info) => {
+  await page.goto('./');
+  expect(await page.evaluate(() => typeof window.__THEANDRIL__)).toBe('undefined');
+  await page.getByLabel('Import save file').setInputFiles(position);
+  await expect(page.getByTestId('turn-counter')).toHaveText('Turn 139');
+  await page.getByRole('button', { name: 'Realm progression', exact: true }).click();
+  await page.getByRole('tab', { name: 'Victory', exact: true }).click();
+  const calendar = page.getByRole('region', { name: 'Rival oaths nearing expiry' });
+  await expect(calendar.getByRole('listitem').first()).toContainText('Turn 140 Duskpress');
+  await calendar.screenshot({ path: info.outputPath('oath-calendar.png') });
+  await calendar.getByRole('button', { name: 'Review Duskpress' }).click();
+  const target = page.getByRole('group', { name: 'Duskpress', exact: true });
+  await expect(target).toBeFocused();
+  await target.getByRole('button', { name: 'Review war with Duskpress' }).click();
+  const review = target.getByRole('group', { name: 'War with Duskpress' });
+  await expect(review).toContainText('trade with Reedbound Council ends before either realm is paid');
+  await expect(review).toContainText('4 coin per turn');
+  await review.getByRole('button', { name: 'Declare war on Duskpress' }).click();
+  await expect(target).toContainText('At war');
+  await closeManagement(page);
+  const menu = page.getByTestId('campaign-menu');
+  await menu.locator(':scope > summary').click();
+  await menu.getByRole('button', { name: 'Save campaign', exact: true }).click();
+  await expect(page.getByTestId('feedback')).toContainText('Campaign saved');
+  await page.reload();
+  await page.getByRole('button', { name: 'Load campaign', exact: true }).click();
+  await expect(page.getByTestId('feedback')).toContainText('Campaign restored');
+  const affairs = await openRealmAffairs(page);
+  await expect(affairs.getByRole('group', { name: 'Reedbound Council', exact: true })).toContainText('At war');
+  await expect(affairs.getByTestId('trade-faction.glass_tide')).toBeVisible();
+  await closeManagement(page);
+  await page.getByRole('button', { name: 'Realm progression', exact: true }).click();
+  await page.getByRole('tab', { name: 'Victory', exact: true }).click();
+  await expect(calendar.getByRole('button', { name: 'Review Duskpress' })).toHaveCount(0);
+  await expect(calendar.getByRole('button', { name: 'Review Longgrass' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'End turn', exact: true }).click();
+  await expect(page.getByTestId('turn-counter')).toHaveText('Turn 140');
+  const journal = await openCampaignJournal(page);
+  await expect(journal).toContainText('The war between Ashen Compact and Reedbound Council ended their trade agreement.');
+});

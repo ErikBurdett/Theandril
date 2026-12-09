@@ -1,0 +1,40 @@
+
+ RUN  v4.1.11 /home/telephoneheater/Work/Theandril
+
+ ❯ |unit| packages/sim/src/clients.test.ts (9 tests | 1 failed) 251ms
+     × identifies remote oath partners only to the parties and only while their offer or bond exists 123ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| packages/sim/src/clients.test.ts > patronage between realms (rules 22) > identifies remote oath partners only to the parties and only while their offer or bond exists
+AssertionError: expected undefined to deeply equal [ { …(4) } ]
+
+- Expected:
+[
+  {
+    "color": 13215339,
+    "definitionId": "faction.ashen_compact",
+    "id": "faction.ashen_compact",
+    "name": "Ashen Compact",
+  },
+]
+
++ Received:
+undefined
+
+ ❯ packages/sim/src/clients.test.ts:41:53
+     39|     propose();
+     40|     const invited = getObservation(state, client.id);
+     41|     expect(invited.diplomacy.patronageCounterparts).toEqual([identity(…
+       |                                                     ^
+     42|     expect(getObservation(state, patron.id).diplomacy.patronageCounter…
+     43|     expect(getObservation(state, observer.id).diplomacy).not.toHavePro…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  22:44:42
+   Duration  1.07s (transform 578ms, setup 0ms, import 752ms, tests 251ms, environment 0ms)
+

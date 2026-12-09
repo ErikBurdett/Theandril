@@ -1,0 +1,88 @@
+
+Running 3 tests using 1 worker
+
+(node:20) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [gameplay] › tests/gameplay/remembered-hearths.spec.ts:16:3 › send an envoy to Cinder March from a border report at 1440px (6.6s)
+  ✘  2 [gameplay] › tests/gameplay/remembered-hearths.spec.ts:16:3 › send an envoy to Ossary from a border report at 390px (10.2s)
+(node:263) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  3 [gameplay] › tests/gameplay/remembered-hearths.spec.ts:71:1 › sighting a hearth distinguishes it from the other hearths in border reports (1.2s)
+
+
+  1) [gameplay] › tests/gameplay/remembered-hearths.spec.ts:16:3 › send an envoy to Ossary from a border report at 390px 
+
+    Error: expect(locator).not.toContainText(expected) failed
+
+    Locator: getByRole('dialog', { name: 'Realm affairs', exact: true }).getByRole('group', { name: 'Ossary', exact: true })
+    Expected substring: not "Your patronage offer awaits an answer"
+    Received string: "OssaryNo hearth centers in sight. Border reports place one hearth under this banner. Its allegiance may have changed.City-state. It keeps to its own walls and never opens a war.At peaceDeclare warYour patronage offer awaits an answer until turn 152."
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "not toContainText" getByRole('dialog', { name: 'Realm affairs', exact: true }).getByRole('group', { name: 'Ossary', exact: true }) with timeout 5000ms
+      - waiting for getByRole('dialog', { name: 'Realm affairs', exact: true }).getByRole('group', { name: 'Ossary', exact: true })
+        14 × locator resolved to <div role="group" tabindex="-1" aria-label="Ossary" class="faction-encounter">…</div>
+           - unexpected value "OssaryNo hearth centers in sight. Border reports place one hearth under this banner. Its allegiance may have changed.City-state. It keeps to its own walls and never opens a war.At peaceDeclare warYour patronage offer awaits an answer until turn 152."
+
+
+      63 |     await expect(page.getByTestId('turn-counter')).toHaveText('Turn 150');
+      64 |     await openRealmAffairs(page);
+    > 65 |     await expect(realm).not.toContainText('Your patronage offer awaits an answer');
+         |                             ^
+      66 |     if (target.accepted) await expect(realm).toContainText('Your client until turn 189');
+      67 |     else await expect(button).toBeEnabled();
+      68 |   });
+        at /home/telephoneheater/Work/Theandril/tests/gameplay/remembered-hearths.spec.ts:65:29
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/theandril-envoy-ui/remembered-hearths-send-an-47d53-om-a-border-report-at-390px-gameplay/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../tmp/theandril-envoy-ui/remembered-hearths-send-an-47d53-om-a-border-report-at-390px-gameplay/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/theandril-envoy-ui/remembered-hearths-send-an-47d53-om-a-border-report-at-390px-gameplay/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/theandril-envoy-ui/remembered-hearths-send-an-47d53-om-a-border-report-at-390px-gameplay/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [gameplay] › tests/gameplay/remembered-hearths.spec.ts:71:1 › sighting a hearth distinguishes it from the other hearths in border reports 
+
+    Error: Invalid save: hostile army occupies settlement
+
+       at ../../packages/sim/src/save.ts:989
+
+      987 |
+      988 | function assert(condition: unknown, message: string): asserts condition {
+    > 989 |   if (!condition) throw new Error('Invalid save: ' + message);
+          |                         ^
+      990 | }
+      991 |
+      992 | function assertLegacyRoster(state: { rosterVersion: number; factions: readonly { definitionId: string }[] }): void {
+        at assert (/home/telephoneheater/Work/Theandril/packages/sim/src/save.ts:989:25)
+        at deserializeGame (/home/telephoneheater/Work/Theandril/packages/sim/src/save.ts:1795:5)
+        at readSave (/home/telephoneheater/Work/Theandril/packages/persistence/src/index.ts:59:18)
+        at exportSave (/home/telephoneheater/Work/Theandril/packages/persistence/src/index.ts:99:20)
+        at /home/telephoneheater/Work/Theandril/tests/gameplay/remembered-hearths.spec.ts:85:149
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/theandril-envoy-ui/remembered-hearths-sightin-b2f0f-r-hearths-in-border-reports-gameplay/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../tmp/theandril-envoy-ui/remembered-hearths-sightin-b2f0f-r-hearths-in-border-reports-gameplay/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/theandril-envoy-ui/remembered-hearths-sightin-b2f0f-r-hearths-in-border-reports-gameplay/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/theandril-envoy-ui/remembered-hearths-sightin-b2f0f-r-hearths-in-border-reports-gameplay/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [gameplay] › tests/gameplay/remembered-hearths.spec.ts:16:3 › send an envoy to Ossary from a border report at 390px 
+    [gameplay] › tests/gameplay/remembered-hearths.spec.ts:71:1 › sighting a hearth distinguishes it from the other hearths in border reports 
+  1 passed (19.6s)

@@ -63,6 +63,6 @@ describe('rules 82: legitimacy', () => {
     const v81 = serializeGameForVersion(deserializeGame(sealed), 81);
     expect(JSON.parse(v81)).toMatchObject({ version: 81, contentHash: CONTENT_HASH });
     expect(stateHash(deserializeGame(v81))).toBe(stateHash(deserializeGame(sealed)));
-    expect(JSON.parse(serializeGame(deserializeGame(v81)))).toMatchObject({ version: 82 });
+    expect(JSON.parse(serializeGame(deserializeGame(v81)))).toMatchObject({ version: 83 });
   });
 });

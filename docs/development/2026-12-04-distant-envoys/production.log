@@ -1,0 +1,14 @@
+[WebServer] (node:20) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:36) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:66) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/production/coalition-terms.spec.ts:7:1 › accept an AI-planned forty-turn oath and load the signed terms in the built game (18.1s)
+  ✓  2 tests/production/distant-envoys.spec.ts:8:3 › the Ashen Compact can accept Morrow Spore’s distant envoy in the built game (3.5s)
+  ✓  3 tests/production/distant-envoys.spec.ts:8:3 › the Ashen Compact can refuse Morrow Spore’s distant envoy in the built game (2.7s)
+
+  3 passed (26.8s)

@@ -62,9 +62,11 @@ test('AI watch plays a whole generated campaign, survives a save, and binds both
   // catalogue lands the same turn-40 draw on The long peace and it ends on 57, attributed in
   // docs/development/2026-11-01-hearth-events-vii/chronicle-expectation.md; the rules 79 catalogue
   // lands that draw on A foundling at the gate and it still ends on 57, noted in
-  // docs/development/2026-11-01-hearth-events-viii/chronicle-expectation.md).
+  // docs/development/2026-11-01-hearth-events-viii/chronicle-expectation.md; under rules 83 the realms
+  // trade from turn 7 and the coin brings the Prosperity four turns sooner, so it ends on 53, attributed in
+  // docs/development/2026-11-01-trade/chronicle-expectation.md).
   // Genuine historical archive seals remain separately tested.
-  expect(victory?.turn).toBe(57);
+  expect(victory?.turn).toBe(53);
   await dialog.getByLabel('History chapter', { exact: true }).selectOption('1');
   await expect(page.getByTestId('history-chapter')).toContainText('was founded');
   await page.screenshot({ path: testInfo.outputPath('history-tome.png'), fullPage: true });
@@ -141,5 +143,8 @@ test('a human researches, adopts distinct policies, starts a public project and 
   await expect(chronicles).toBeVisible();
   await expect(chronicles).toContainText(`Partial record: this campaign was imported on turn ${prepared.turn}`);
   await expect(page.getByTestId('victory-result')).toContainText('Ashen Compact achieved Prosperity');
+  const closingChapter = await chronicles.getByRole('option', { name: /The closing of the book/ }).innerText();
+  await chronicles.getByLabel('History chapter', { exact: true }).selectOption({ label: closingChapter });
+  await expect(page.getByTestId('history-chapter').getByText(/^Ashen Compact achieved Prosperity by completing/)).toBeVisible();
   expect(await page.evaluate(() => window.__THEANDRIL__?.getSummary()?.progression)).toMatchObject({ technologies: ['technology.civic_accounts'], institutionId: 'institution.common_stewardship', doctrineId: 'doctrine.march_columns' });
 });

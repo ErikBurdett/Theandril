@@ -1,0 +1,57 @@
+{
+  "runtime": "v26.14.0",
+  "cpu": "13th Gen Intel(R) Core(TM) i9-13900K",
+  "note": "Generated starts, every faction controlled by real AI, complete command/event/battle archives, true Prosperity victory. Short32/40faction scale runs are distinct from Standard/Epic4faction duration runs. Round time includes end-turn archive hashes but excludes disk saves, compression, rendering and final log generation. Complete replay and envelope restore verified.",
+  "measurements": [
+    {
+      "seed": 20260905,
+      "size": "tiny",
+      "pace": "short",
+      "factions": 4,
+      "victory": {
+        "path": "prosperity",
+        "factionId": "faction.reedbound_council",
+        "projectId": "project.134",
+        "settlementId": "settlement.10",
+        "turn": 53
+      },
+      "turns": 52,
+      "orders": 1002,
+      "events": 3161,
+      "battleReportsArchived": 11,
+      "rejected": 0,
+      "totalMs": 760.4719530000001,
+      "aiMs": 186.61018999999982,
+      "observationMs": 262.5289150000004,
+      "commandAndArchiveMs": 310.302603999999,
+      "winnerSettlements": 4,
+      "livingCharacters": 11,
+      "retainedMemorials": 0,
+      "characterActivity": {
+        "character_recruited": 11,
+        "character_assigned": 10,
+        "character_mission_started": 17,
+        "character_mission_progress": 17,
+        "character_mission_completed": 17,
+        "character_battle_experience": 12,
+        "character_promoted": 3,
+        "character_recovered": 1
+      },
+      "conquestNotifications": 0,
+      "averageRoundWithArchiveMs": 14.624460634615387,
+      "saveMs": 8.643820999999889,
+      "loadMs": 58.15851399999997,
+      "exportMs": 60.17917299999999,
+      "importMs": 60.895405999999866,
+      "compressedBytes": 94907,
+      "logMs": 23.45499699999982,
+      "replayMs": 275.23164499999984,
+      "saveBytes": 977589,
+      "technicalBytes": 1349228,
+      "historyBytes": 108738,
+      "chapters": 55,
+      "hash": "84baca42",
+      "heapMiB": 153
+    }
+  ]
+}

@@ -1,0 +1,255 @@
+{
+  "seed": 20260905,
+  "pace": "long",
+  "realm": "faction.sable_steppe",
+  "peak": {
+    "turn": 154,
+    "standing": {
+      "id": "victory.unification",
+      "name": "Unification",
+      "description": "Hold more than two thirds of all hearths in the world, and your own capital, through the pace’s public response window. Losing that hold or the capital ends the bid; rivals can retake hearths or strike the capital.",
+      "requiredTurns": 40,
+      "held": 29,
+      "own": 6,
+      "pledged": 23,
+      "total": 67,
+      "minimum": 8,
+      "required": 45,
+      "blockers": [
+        "Hold more than two thirds of all 67 hearths (you hold 29)."
+      ]
+    },
+    "capital": "Hearth 1",
+    "treasury": 7916,
+    "observed": [
+      {
+        "realm": "Ashen Compact",
+        "visible": 0,
+        "reported": 0,
+        "atWar": true,
+        "allied": false,
+        "clients": [
+          "faction.saltwind_remnant"
+        ],
+        "pending": false
+      },
+      {
+        "realm": "Reedbound Council",
+        "visible": 0,
+        "reported": 3,
+        "atWar": false,
+        "allied": false,
+        "clients": [],
+        "pending": false
+      },
+      {
+        "realm": "Glass Tide",
+        "visible": 1,
+        "reported": 1,
+        "atWar": false,
+        "allied": false,
+        "patron": "faction.sable_steppe",
+        "clients": [],
+        "pending": false
+      },
+      {
+        "realm": "Iron Covenant",
+        "visible": 0,
+        "reported": 5,
+        "atWar": false,
+        "allied": false,
+        "patron": "faction.sable_steppe",
+        "clients": [],
+        "pending": false
+      },
+      {
+        "realm": "Sepulchral Synod",
+        "visible": 0,
+        "reported": 1,
+        "atWar": false,
+        "allied": false,
+        "patron": "faction.sable_steppe",
+        "clients": [],
+        "pending": false
+      },
+      {
+        "realm": "Saltwind Remnant",
+        "visible": 0,
+        "reported": 1,
+        "atWar": false,
+        "allied": false,
+        "patron": "faction.ashen_compact",
+        "clients": [],
+        "pending": false
+      },
+      {
+        "realm": "Wardhall Remnant",
+        "visible": 0,
+        "reported": 5,
+        "atWar": false,
+        "allied": false,
+        "patron": "faction.sable_steppe",
+        "clients": [],
+        "pending": false
+      }
+    ],
+    "witnessOnly": [
+      {
+        "realm": "Ashen Compact",
+        "hearths": 6,
+        "proposalObjection": "Make peace before offering patronage."
+      },
+      {
+        "realm": "Reedbound Council",
+        "hearths": 5,
+        "proposalObjection": null
+      },
+      {
+        "realm": "Cinder March",
+        "hearths": 4,
+        "proposalObjection": null
+      },
+      {
+        "realm": "Glass Tide",
+        "hearths": 4,
+        "swornToSableUntil": 174,
+        "proposalObjection": "That realm already answers to a patron."
+      },
+      {
+        "realm": "Iron Covenant",
+        "hearths": 7,
+        "swornToSableUntil": 164,
+        "proposalObjection": "That realm already answers to a patron."
+      },
+      {
+        "realm": "Sepulchral Synod",
+        "hearths": 7,
+        "swornToSableUntil": 194,
+        "proposalObjection": "That realm already answers to a patron."
+      },
+      {
+        "realm": "Mire Courts",
+        "hearths": 9,
+        "proposalObjection": "That realm already answers to a patron."
+      },
+      {
+        "realm": "Saltwind Remnant",
+        "hearths": 5,
+        "proposalObjection": "That realm already answers to a patron."
+      },
+      {
+        "realm": "Wardhall Remnant",
+        "hearths": 5,
+        "swornToSableUntil": 184,
+        "proposalObjection": "That realm already answers to a patron."
+      },
+      {
+        "realm": "Rimehorn Clans",
+        "hearths": 6,
+        "proposalObjection": "That realm has clients of its own; it must release them first."
+      },
+      {
+        "realm": "Morrow Spore",
+        "hearths": 3,
+        "proposalObjection": "That realm already answers to a patron."
+      }
+    ]
+  },
+  "opportunities": [
+    {
+      "turn": 143,
+      "scheduled": true,
+      "held": 22,
+      "own": 6,
+      "required": 45,
+      "eligibleBySizeAndTies": [
+        "Wardhall Remnant"
+      ],
+      "offeredTo": "faction.wardhall_remnant"
+    },
+    {
+      "turn": 153,
+      "scheduled": true,
+      "held": 27,
+      "own": 6,
+      "required": 45,
+      "eligibleBySizeAndTies": [
+        "Sepulchral Synod"
+      ],
+      "offeredTo": "faction.sepulchral_synod"
+    },
+    {
+      "turn": 154,
+      "scheduled": false,
+      "held": 29,
+      "own": 6,
+      "required": 45,
+      "eligibleBySizeAndTies": [
+        "Reedbound Council"
+      ],
+      "offeredTo": null
+    },
+    {
+      "turn": 163,
+      "scheduled": true,
+      "held": 28,
+      "own": 5,
+      "required": 46,
+      "eligibleBySizeAndTies": [
+        "Ashen Compact",
+        "Reedbound Council",
+        "Saltwind Remnant"
+      ],
+      "offeredTo": "faction.ashen_compact"
+    },
+    {
+      "turn": 173,
+      "scheduled": true,
+      "held": 30,
+      "own": 5,
+      "required": 47,
+      "eligibleBySizeAndTies": [],
+      "offeredTo": null
+    },
+    {
+      "turn": 183,
+      "scheduled": true,
+      "held": 25,
+      "own": 5,
+      "required": 49,
+      "eligibleBySizeAndTies": [],
+      "offeredTo": null
+    }
+  ],
+  "decisions": [
+    {
+      "sent": 143,
+      "answer": 144,
+      "realm": "Wardhall Remnant",
+      "accepted": true,
+      "reason": "Accept patronage client.1364 from faction.sable_steppe: 0 hearths against 5, 3 coin tribute against 94 net income, 40 coin offered."
+    },
+    {
+      "sent": 153,
+      "answer": 154,
+      "realm": "Sepulchral Synod",
+      "accepted": true,
+      "reason": "Accept patronage client.1461 from faction.sable_steppe: 0 hearths against 7, 3 coin tribute against 129 net income, 40 coin offered."
+    },
+    {
+      "sent": 163,
+      "answer": 164,
+      "realm": "Ashen Compact",
+      "accepted": true,
+      "reason": "Accept patronage client.1560 from faction.sable_steppe: 0 hearths against 7, 3 coin tribute against 100 net income, 40 coin offered."
+    }
+  ],
+  "victory": {
+    "path": "prosperity",
+    "factionId": "faction.saltwind_remnant",
+    "projectId": "project.2498",
+    "settlementId": "settlement.57",
+    "turn": 305
+  },
+  "hash": "b1121c73"
+}

@@ -82,6 +82,7 @@ export class WorldRenderer {
   private figures = new Container();
   private figureGround = new Graphics();
   private markerHitTargets: MarkerHitTarget[] = [];
+  private landmarkKinds = new Map<number, string>();
   private hearthDistricts = new Map<number, HearthDistrict>();
   private claimedCells = new Map<string, Set<number>>();
   private animatedProps = new Container();
@@ -250,7 +251,7 @@ export class WorldRenderer {
       if (reset) { this.overviewActive = false; this.overviewMode = 'terrain'; this.overviewFactionIds = undefined; }
       this.resetHover();
       if (reset) this.selectedEntityId = undefined;
-      this.cellData.clear(); this.chunkVersions.clear(); this.claimedCells.clear(); this.hearthDistricts.clear();
+      this.cellData.clear(); this.landmarkKinds.clear(); this.chunkVersions.clear(); this.claimedCells.clear(); this.hearthDistricts.clear();
       this.setMovementRange([]); this.setRoute(); this.setPreview();
       for (const view of this.chunks.values()) this.destroyChunk(view);
       this.chunks.clear(); this.viewportKey = '';
@@ -274,6 +275,16 @@ export class WorldRenderer {
       const edgeChanged = !previous || previous.hydrology !== cell.hydrology || previous.roadMask !== cell.roadMask || previous.visible !== cell.visible;
       for (const key of ownerChanged || edgeChanged ? dirtyTerritoryChunks(cell.cell, observation.width, observation.height, CHUNK) : [this.chunkKey(cell.cell)]) this.chunkVersions.set(key, (this.chunkVersions.get(key) ?? 0) + 1);
     }
+    // Sites are static within a campaign. Diff the bounded observation (at
+    // most 24 sites), including removals when the permitted projection changes.
+    const nextLandmarks = new Map(observation.landmarks?.map(site => [site.cell, site.kindId]));
+    for (const cell of new Set([...this.landmarkKinds.keys(), ...nextLandmarks.keys()])) {
+      if (nextLandmarks.get(cell) !== this.landmarkKinds.get(cell)) {
+        const key = this.chunkKey(cell);
+        this.chunkVersions.set(key, (this.chunkVersions.get(key) ?? 0) + 1);
+      }
+    }
+    this.landmarkKinds = nextLandmarks;
     const districts = hearthAppearance(observation, this.claimedCells, cell => this.cellData.get(cell));
     for (const cell of changedHearthCells(this.hearthDistricts, districts)) {
       const key = this.chunkKey(cell); this.chunkVersions.set(key, (this.chunkVersions.get(key) ?? 0) + 1);
@@ -508,6 +519,20 @@ export class WorldRenderer {
     const root = new Container(), tiles = new Container(), graphics = new Graphics(), rivers = new Graphics(), roads = new Graphics(), props = new Container(), buildings = new Graphics(), borders = new Graphics(); root.addChild(tiles, graphics); this.terrain.addChild(root);
     const sprites: Sprite[] = [], animatedProps: ChunkView['animatedProps'] = [], footprints: TileFootprint[] = []; let artCells = 0, count = 0, borderEdges = 0, improvementProps = 0, riverSegments = 0, roadSegments = 0, districtStreetSegments = 0, missingProps = false;
     const width = this.observation!.width, height = this.observation!.height;
+    const drawGroundProp = (cell: number, contentId: string, role: 'landmark' | 'improvement', x: number, y: number, alpha: number) => {
+      const frame = this.art?.frame(contentId);
+      if (!frame) return;
+      const { asset } = frame;
+      const fit = this.art!.improvementFit(asset) ?? fitTileArtwork(asset.nativeResolution, asset.pivot, role);
+      const sprite = this.terrainPool.pop() ?? new Sprite();
+      sprite.texture = frame.texture;
+      sprite.anchor.set(asset.pivot[0] / asset.nativeResolution.width, asset.pivot[1] / asset.nativeResolution.height);
+      sprite.scale.set(fit.scale); sprite.position.set(x + fit.x, y + fit.y);
+      sprite.alpha = alpha; sprite.tint = 0xffffff; sprite.roundPixels = true; sprite.visible = true;
+      props.addChild(sprite); sprites.push(sprite);
+      footprints.push({ ...fit, cell, contentId, assetId: asset.id, role, presentation: 'approved', anchor: { x: fit.x, y: fit.y }, alpha });
+      return sprite;
+    };
     for (let row = cy * CHUNK; row < Math.min(height, (cy + 1) * CHUNK); row++) for (let col = cx * CHUNK; col < Math.min(width, (cx + 1) * CHUNK); col++) {
       const cell = this.cellData.get(row * width + col);
       if (!cell) continue;
@@ -565,6 +590,14 @@ export class WorldRenderer {
       }
       // A quiet surface value separates figures from the terrain's fine pixels.
       if (water === 'land' && artFrame) this.hex(graphics, x, y).fill({ color: 0x303a33, alpha: alpha * .24 });
+      // Draw the historic place beneath present-day workings and settlements.
+      // Only known cells enter a chunk, and remembered terrain shares its dimming.
+      if (!far) {
+        const landmarkKind = this.landmarkKinds.get(cell.cell);
+        if (landmarkKind && drawGroundProp(cell.cell, landmarkKind, 'landmark', x, y, alpha)) {
+          this.hex(graphics, x, y).fill({ color: 0x303a33, alpha: alpha * .48 });
+        }
+      }
       const district = this.hearthDistricts.get(cell.cell);
       if (district) {
         drawHearthGround(graphics, district, x, y);
@@ -618,17 +651,8 @@ export class WorldRenderer {
         roadSegments++;
       }
       if (cell.resourceId && !cell.improvementId) {
-        const deposit = this.art?.frame(cell.resourceId);
-        if (deposit) {
-          const fit = this.art!.improvementFit(deposit.asset) ?? fitTileArtwork(deposit.asset.nativeResolution, deposit.asset.pivot, 'improvement');
-          // A quiet earthen footing keeps the resource readable against detailed
-          // terrain. The approved prop is cached with its explored tile.
+        if (drawGroundProp(cell.cell, cell.resourceId, 'improvement', x, y, alpha)) {
           graphics.ellipse(x, y + 5, 18, 8).fill({ color: 0x202b25, alpha: alpha * .72 });
-          const sprite = this.terrainPool.pop() ?? new Sprite(); sprite.texture = deposit.texture;
-          sprite.anchor.set(deposit.asset.pivot[0] / deposit.asset.nativeResolution.width, deposit.asset.pivot[1] / deposit.asset.nativeResolution.height);
-          sprite.scale.set(fit.scale); sprite.position.set(x + fit.x, y + fit.y); sprite.alpha = alpha; sprite.tint = 0xffffff; sprite.roundPixels = true; sprite.visible = true;
-          props.addChild(sprite); sprites.push(sprite);
-          footprints.push({ cell: cell.cell, contentId: cell.resourceId, assetId: deposit.asset.id, role: 'improvement', presentation: 'approved', bounds: fit.bounds, scale: fit.scale, anchor: { x: fit.x, y: fit.y }, alpha, ...(fit.boundsKind ? { boundsKind: fit.boundsKind, canvasBounds: fit.canvasBounds, horizontalExtent: fit.horizontalExtent, diagonalExtent: fit.diagonalExtent } : {}) });
         }
       }
       if (cell.improvementId) {

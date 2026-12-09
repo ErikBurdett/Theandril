@@ -27,9 +27,16 @@ type GroupCommand = Extract<GameCommand, { type: 'setPosting' | 'setCharter' | '
 type GroupRequest = Extract<Request, { type: 'groupPosting' | 'groupCharter' | 'groupWorkerPolicy' | 'groupLandPolicy' }>;
 type GroupResponse = { groupLandPolicyResults: GroupLandPolicyResult[]; groupLandPolicyError?: string } | { groupWorkerPolicyResults: GroupWorkerPolicyResult[]; groupWorkerPolicyError?: string } | { groupPatrolResults: GroupPatrolResult[]; groupPatrolError?: string } | { groupPostingResults: GroupPostingResult[]; groupPostingError?: string } | { groupCharterResults: GroupCharterResult[]; groupCharterError?: string } | { groupProductionResults: GroupProductionResult[]; groupProductionError?: string } | { groupMovementResults: GroupMovementResult[]; groupMovementError?: string };
 
+function displayObservation(game: GameState): Observation {
+  const player = journal?.mode === 'player';
+  return getObservation(game, game.turnOwnerId, {
+    landDetails: 'none', developmentCandidates: false, firstHearthSites: player, journalMessages: true, warDeclarations: player,
+  });
+}
+
 function publish(id: number, message: string, reset = false, replaceMap = false, group?: GroupResponse): void {
   if (!state || !journal) throw new Error('Begin or load a campaign first.');
-  const observation = queryObservation ??= getObservation(state, state.turnOwnerId, { landDetails: 'none', developmentCandidates: false });
+  const observation = queryObservation ??= displayObservation(state);
   if (reset) { fogEnabled = true; battlePresentations.reset(); }
   const battlePresentation = battlePresentations.take(observation);
   const mapReset = reset || replaceMap;
@@ -322,7 +329,7 @@ async function handle(request: Request): Promise<void> {
       metrics.totalTransferBytes = 0;
       metrics.cellTransferBytes = 0; metrics.landQueryCount = 0; metrics.landQueryBytes = 0; metrics.totalLandQueryBytes = 0; metrics.developmentQueryCount = 0; metrics.developmentQueryBytes = 0; metrics.totalDevelopmentQueryBytes = 0;
       metrics.groupMovementQueryCount = 0; metrics.groupMovementQueryBytes = 0; metrics.totalGroupMovementQueryBytes = 0; metrics.groupMovementQueryMs = 0;
-      publish(request.id, request.mode === 'watch' ? 'AI watch is paused. Resume to observe every faction act, or step one round.' : 'Your people await a hearth. Select the caravan and found your first settlement.', true);
+      publish(request.id, request.mode === 'watch' ? 'AI watch is paused. Resume to observe every faction act, or step one round.' : 'Your people await a hearth. Review the land under your caravan or scout another site.', true);
       return;
     }
     if (request.type === 'load' || request.type === 'loadAuto' || request.type === 'import') {
@@ -343,7 +350,7 @@ async function handle(request: Request): Promise<void> {
     if (request.type === 'groupMovementPreview') {
       const plan = movementPreviewPlan(request, state.turnOwnerId), started = performance.now();
       const currentHash = queryObservation ? queryHash : stateHash(state);
-      const view = queryObservation ??= getObservation(state, state.turnOwnerId, { landDetails: 'none', developmentCandidates: false });
+      const view = queryObservation ??= displayObservation(state);
       queryHash = currentHash;
       const review: GroupMovementReview = { hash: currentHash, target: plan.target, append: plan.append, results: plan.armyIds.map(armyId => {
         const preview = getMovementPreview(view, armyId, plan.target, { append: plan.append });
@@ -394,7 +401,7 @@ async function handle(request: Request): Promise<void> {
     }
     if (request.type === 'movementQuery') {
       const currentHash = queryObservation ? queryHash : stateHash(state);
-      const view = queryObservation ??= getObservation(state, state.turnOwnerId, { landDetails: 'none', developmentCandidates: false });
+      const view = queryObservation ??= displayObservation(state);
       queryHash = currentHash;
       send({ id: request.id, type: 'movementQuery', query: getMovementQuery(view, request.armyId, request.target, { append: request.append }), hash: currentHash });
       return;

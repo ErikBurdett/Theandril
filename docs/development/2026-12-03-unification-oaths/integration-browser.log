@@ -1,0 +1,24 @@
+
+Running 15 tests using 1 worker
+
+(node:20) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [gameplay] › tests/gameplay/chronicles.spec.ts:116:1 › a human researches, adopts distinct policies, starts a public project and reads an honestly partial imported history (4.3s)
+  ✓   2 [gameplay] › tests/gameplay/diplomacy.spec.ts:13:1 › review a funded peace package, receive AI acceptance, and restore the binding treaty (5.4s)
+  ✓   3 [gameplay] › tests/gameplay/diplomacy.spec.ts:53:1 › a human can accept an incoming proposal and receive its actual payment (2.0s)
+  ✓   4 [gameplay] › tests/gameplay/diplomacy.spec.ts:68:1 › an unfundable incoming offer explains its blocker and remains rejectable (2.1s)
+  ✓   5 [gameplay] › tests/gameplay/diplomacy.spec.ts:85:1 › a realm offers patronage, sees the oath it made and can release it (2.6s)
+  ✓   6 [gameplay] › tests/gameplay/diplomacy.spec.ts:108:1 › an accepted oath is visible to both realms, refuses war and survives a save (4.0s)
+  ✓   7 [gameplay] › tests/gameplay/trade.spec.ts:12:1 › accept a trade agreement from Realm affairs and take its coin at the turn’s end (3.8s)
+  ✓   8 [gameplay] › tests/gameplay/unification-oaths.spec.ts:51:3 › a client can find its pledged seat and withdraw its decisive oath at 1440px (6.2s)
+  ✓   9 [gameplay] › tests/gameplay/unification-oaths.spec.ts:51:3 › a client can find its pledged seat and withdraw its decisive oath at 390px (4.3s)
+  ✓  10 [gameplay] › tests/gameplay/unification-oaths.spec.ts:116:1 › keeping that same oath lets the rival win at the round’s close (2.5s)
+  ✓  11 [gameplay] › tests/gameplay/unification-oaths.spec.ts:133:3 › Accept an oath before a public bid and see whose hearths back it (2.3s)
+  ✓  12 [gameplay] › tests/gameplay/unification-oaths.spec.ts:133:3 › Refuse an oath before a public bid and see whose hearths back it (1.9s)
+  ✓  13 [gameplay] › tests/gameplay/unification-oaths.spec.ts:166:1 › an incoming oath links to an existing public bid before consent (1.9s)
+  ✓  14 [gameplay] › tests/gameplay/unification-oaths.spec.ts:181:1 › answer and renounce an oath from a known envoy whose realm is still beyond sight (2.5s)
+(node:1056) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  15 [scale] › tests/gameplay/chronicles.spec.ts:8:1 › AI watch plays a whole generated campaign, survives a save, and binds both complete chronicles at victory @scale (24.5s)
+
+  15 passed (1.2m)

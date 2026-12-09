@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "landmark.drowned_causeway",
+  "type": "map-object",
+  "status": "BRIEF_READY",
+  "version": 1,
+  "nativeResolution": {
+    "width": 64,
+    "height": 64
+  },
+  "paletteId": "theandril-master-v1",
+  "contentIds": [
+    "landmark.drowned_causeway"
+  ],
+  "prompt": "An original Theandril strategy map prop on a fully transparent canvas. Imagine it already drawn as 48-pixel-tall, hand-clustered medieval dark-fantasy isometric pixel art with a crisp readable silhouette and broad deliberate steps in value. Three-quarter game perspective, viewing down at about 40 degrees from the southeast. Fully contained object with ample clear space on all sides. Palette: weathered grey-beige limestone, soot-dark local outlines, pale buff wear on northwest edges, subdued moss and peat. No human figures, labels, text, hex tile, border, icon background, halo, cast shadow outside its footprint or scenery beyond the object. Subtle upper-left light. No gradients. Large pixel clusters readable when tiny, selective broken edges. The Drowned Causeway is a LONG LOW diagonal run of three broken groups of ancient paved tidal roadway, all on one shallow line receding from the lower left toward the upper right. Large crumbling dark charcoal cobbles, cool green seaweed clinging to their seams, worn pale salt lines below each face, gaps of tiny slate-blue water exposing the break in the road. Two short leaning broken edge-stones. No arches, stairs, towering rocks or bridge. The top of the nearly flat lane must dominate; its weathered slab breaks and stepped-back water-worn tip should read when tiny. Wide footprint about 2.1:1; no water tile, no coastline, only a few shadowed ripples abutting stones, outside fully transparent.",
+  "frames": [
+    {
+      "id": "landmark.drowned_causeway/idle/se/0",
+      "direction": "se",
+      "state": "idle",
+      "index": 0,
+      "durationMs": 250,
+      "pivot": [
+        32,
+        48
+      ],
+      "sourcePath": "assets/art/source/native/landmark.drowned_causeway/v1/idle-se-0.png"
+    }
+  ],
+  "animation": {
+    "states": {
+      "idle": {
+        "frames": 1,
+        "fps": 4,
+        "loop": false
+      }
+    }
+  },
+  "provenance": {
+    "provider": "codex-imagegen",
+    "model": "not-exposed-by-tool",
+    "promptHash": "56b7b2057e4ab6cc63437ffe4a8464d100a11f0adbdf56e0d4dc93709e885e28",
+    "sourceRefs": [
+      "assets/art/source/landmarks/landmark.drowned_causeway-v1.png",
+      "assets/art/source/landmarks/generation.json"
+    ],
+    "licenseNotes": [
+      "Original commissioned for Theandril using the built-in image generator with a text-only brief. Service terms apply."
+    ]
+  },
+  "createdAt": "2026-12-04T04:05:07.713Z",
+  "referenceHashes": [
+    "4cca247f5b74e0f03073939016c4342617db08f783ac8ce5da70ea91931d254f",
+    "1759b9de712e03813a9eea3e6bf12883980a98980a396b609e9fc45ea73c9c27"
+  ],
+  "processing": [
+    {
+      "tool": "theandril-landmark-extraction",
+      "version": "1",
+      "profile": "registered-map-prop-64",
+      "settingsHash": "b73d359aa30ed7f84538ed0bcad5e88647d5fd470d03257a489bb9d18c765a12",
+      "inputHash": "4cca247f5b74e0f03073939016c4342617db08f783ac8ce5da70ea91931d254f",
+      "outputHash": "d5dafa63f546a27a25c430756b463be203f903a4f715e5d7d9699dc68d30349e"
+    }
+  ],
+  "validation": null,
+  "review": null,
+  "constraints": {
+    "transparentPadding": 2,
+    "maxColors": 64,
+    "binaryAlpha": true,
+    "logicalPixelSize": 1,
+    "maxPivotDrift": 0,
+    "maxBoundingBoxDrift": 0,
+    "requireMotion": false,
+    "terrain": "none"
+  }
+}

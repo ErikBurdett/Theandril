@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { chromiumLaunchOptions } from './scripts/playwright-runtime';
 
 const base = process.env.VITE_BASE_PATH ?? '/Theandril/';
 const origin = 'http://127.0.0.1:4175';
@@ -11,7 +12,7 @@ export default defineConfig({
   use: {
     baseURL: process.env.PAGES_SMOKE_URL ?? `${origin}${base}`,
     viewport: { width: 1440, height: 1000 }, screenshot: 'only-on-failure', trace: 'retain-on-failure',
-    launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE, args: ['--enable-unsafe-swiftshader'] },
+    launchOptions: chromiumLaunchOptions,
   },
   webServer: process.env.PAGES_SMOKE_URL ? undefined : {
     command: 'npm exec -- vite preview --host 127.0.0.1 --port 4175 --strictPort', cwd: './apps/web',

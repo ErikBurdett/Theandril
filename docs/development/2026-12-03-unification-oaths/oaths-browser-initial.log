@@ -1,0 +1,44 @@
+
+Running 3 tests using 1 worker
+
+(node:20) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [gameplay] › tests/gameplay/unification-oaths.spec.ts:34:3 › a client can find its pledged seat and withdraw its decisive oath at 1440px (4.7s)
+  ✓  2 [gameplay] › tests/gameplay/unification-oaths.spec.ts:34:3 › a client can find its pledged seat and withdraw its decisive oath at 390px (3.3s)
+  ✘  3 [gameplay] › tests/gameplay/unification-oaths.spec.ts:101:1 › keeping that same oath lets the rival win at the round’s close (1.5m)
+
+
+  1) [gameplay] › tests/gameplay/unification-oaths.spec.ts:101:1 › keeping that same oath lets the rival win at the round’s close 
+
+    Test timeout of 45000ms exceeded.
+
+    Test timeout of 45000ms exceeded.
+
+    Error: page.screenshot: Test ended.
+    Call log:
+      - taking page screenshot
+      - waiting for fonts to load...
+      - fonts loaded
+
+
+      109 |   await expect(page.getByTestId('victory-result')).toContainText(`${patron.name} achieved Unification`);
+      110 |   expect(await page.evaluate(() => window.__THEANDRIL__!.getSummary()!.victory)).toMatchObject({ path: 'unification', factionId: patron.id });
+    > 111 |   await page.screenshot({ path: info.outputPath('oath-kept-rival-victory.png') });
+          |              ^
+      112 | });
+      113 |
+        at /home/telephoneheater/Work/Theandril/tests/gameplay/unification-oaths.spec.ts:111:14
+
+    Error Context: ../../../../tmp/theandril-unification-oaths-journey/unification-oaths-keeping--20f61-al-win-at-the-round’s-close-gameplay/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/theandril-unification-oaths-journey/unification-oaths-keeping--20f61-al-win-at-the-round’s-close-gameplay/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/theandril-unification-oaths-journey/unification-oaths-keeping--20f61-al-win-at-the-round’s-close-gameplay/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [gameplay] › tests/gameplay/unification-oaths.spec.ts:101:1 › keeping that same oath lets the rival win at the round’s close 
+  2 passed (1.7m)

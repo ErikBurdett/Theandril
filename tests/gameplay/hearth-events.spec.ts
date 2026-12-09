@@ -19,7 +19,16 @@ test('answer a hearth event from Realm affairs and read its effect in the treasu
   await page.waitForLoadState('networkidle');
   await page.locator('input[type=file]').setInputFiles({ name: 'heavy-harvest.theandril', mimeType: 'application/gzip', buffer: Buffer.from(await exportSave(serializeGame(state))) });
   await expect(page.getByTestId('feedback')).toContainText('Imported campaign');
-  const affairs = await openRealmAffairs(page);
+  const alert = page.getByRole('button', { name: new RegExp(`A heavy harvest · ${host.name}`) });
+  await expect(alert).toContainText(`Before turn ${state.turn + 5} · Current default: Fill the granary`);
+  await page.screenshot({ path: test.info().outputPath('hearth-decision-hud.png') });
+  await page.setViewportSize({ width: 390, height: 844 });
+  const decisions = page.getByTestId('next-action-causes');
+  await expect(decisions.locator('summary')).toContainText(`Before turn ${state.turn + 5}`);
+  await decisions.locator('summary').click();
+  await alert.click();
+  const affairs = page.getByRole('dialog', { name: 'Realm affairs' });
+  await expect(affairs.getByRole('heading', { name: /A heavy harvest/ })).toBeFocused();
   const panel = affairs.getByTestId('hearth-events');
   await expect(panel).toContainText('A heavy harvest');
   await expect(panel).toContainText(`The terraces of ${host.name} yield beyond`);

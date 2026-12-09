@@ -49,10 +49,11 @@ import { charterStateSchema, validateCharters } from './charters';
 import { musterStateSchema, postingStateSchema, validatePostings } from './postings';
 import { depotStateSchema, validateDepots } from './depots';
 import { assertNoSalvage, validateSalvage } from './salvage';
+import { assertNoTrade, emptyTrade, tradeStateSchema, validateTrade } from './trade';
 import { LEGACY_UNIT_IDS, PRE_SPECIALIST_UNIT_IDS, withRules, type RulesVersion } from './rules';
 import { characterAftermathSchema, characterBattleSnapshotSchema, schema13CharacterBattleSnapshotSchema, schema13CharacterSchema, legacyCharacterBattleSnapshotSchema, characterLeadership, characterSkillEffects, characterSchema, characterV63Schema, assertNoNotables, legacyCharacterSchema, rebuildCharacterIndexes, validateCharacters, validateCharacterTraining } from './characters';
 
-export const SAVE_VERSION = 82;
+export const SAVE_VERSION = 83;
 /** The campaign event ring buffer. Declared here because the save schema needs it
  * while the module graph is still loading; the simulation imports it back. */
 export const MAX_EVENTS = 200;
@@ -331,7 +332,9 @@ const stateV71Schema = stateV49Schema.extend({ alliances: allianceStateSchema, c
 /** Rules 72 records the maps allies shared; rules 73 and 74 add no canonical field. */
 const stateV74Schema = stateV49Schema.extend({ alliances: allianceStateSchema, crises: crisisStateSchema, demands: demandStateSchema, relics: relicStateSchema, characters: z.array(characterSchema).max(4608), offices: officeStateSchema, hires: hireStateSchema, taxes: taxStateSchema, unrest: unrestStateSchema, mapShares: mapShareStateSchema }).strict();
 /** Rules 75 lets an army carry its deployment doctrine. */
-const stateSchema = stateV49Schema.extend({ alliances: allianceStateSchema, crises: crisisStateSchema, demands: demandStateSchema, relics: relicStateSchema, characters: z.array(characterSchema).max(4608), offices: officeStateSchema, hires: hireStateSchema, taxes: taxStateSchema, unrest: unrestStateSchema, mapShares: mapShareStateSchema, armies: z.array(armyCurrentSchema).max(60_000) }).strict();
+const stateV82Schema = stateV49Schema.extend({ alliances: allianceStateSchema, crises: crisisStateSchema, demands: demandStateSchema, relics: relicStateSchema, characters: z.array(characterSchema).max(4608), offices: officeStateSchema, hires: hireStateSchema, taxes: taxStateSchema, unrest: unrestStateSchema, mapShares: mapShareStateSchema, armies: z.array(armyCurrentSchema).max(60_000) }).strict();
+/** Rules 83 records the trade agreements between realms and the offers of them. */
+const stateSchema = stateV82Schema.extend({ trade: tradeStateSchema }).strict();
 const searchesFor = (factions: readonly { id: string }[]) => factions.map(faction => ({ factionId: faction.id, cells: [] as number[] })).sort((a, b) => a.factionId < b.factionId ? -1 : 1);
 const withLandPolicies = <T extends { factions: { id: string }[] }>(state: T) => ({ ...state, landPolicies: [] as z.infer<typeof landPolicyStateSchema>, arcaneSearches: searchesFor((state as { factions: { id: string }[] }).factions), wards: [] as z.infer<typeof wardStateSchema> });
 const withWorkerPolicies = <T extends { factions: { id: string }[] }>(state: T) => ({ ...state, workerPolicies: [] as z.infer<typeof workerPolicyStateSchema>, landPolicies: [] as z.infer<typeof landPolicyStateSchema>, arcaneSearches: searchesFor((state as { factions: { id: string }[] }).factions), wards: [] as z.infer<typeof wardStateSchema> });
@@ -353,23 +356,26 @@ const withPatronage = <T extends { diplomacy: z.infer<typeof historicalDiplomacy
 /** A rules-22 campaign hides no seams; one that never surveyed any is identical. */
 const withSeams = <T extends { factions: { id: string }[] }>(state: T) =>
   ({ ...state, arcaneSurveys: state.factions.map(faction => ({ factionId: faction.id, cells: [] as number[] })).sort((a, b) => a.factionId < b.factionId ? -1 : 1), charters: [] as z.infer<typeof charterStateSchema>, ...emptyOrders(state.factions) });
-const saveSchema = z.object({ version: z.literal(82), gameVersion: z.literal('0.1.0'), contentHash: z.string(), stateChecksum: z.string().regex(/^[a-f0-9]{8}$/), state: stateSchema }).strict();
+const saveSchema = z.object({ version: z.literal(83), gameVersion: z.literal('0.1.0'), contentHash: z.string(), stateChecksum: z.string().regex(/^[a-f0-9]{8}$/), state: stateSchema }).strict();
 /** v50 through v52 envelopes carry the rules 50 state and differ only in their version and the pack they were sealed under; the wrapper below adds what rules 53 records. */
 /** v53 through v55 envelopes carry the rules 53 state and differ only in their version and, for v53, the pack it was sealed under; the wrapper below adds what rules 56 records. */
 /** v56 through v60 envelopes carry the rules 56 state and differ in their version and the pack they were sealed under; the wrapper below adds what rules 61 records. */
 /** v61 and v62 envelopes carry the rules 61 state and differ in their version and the pack they were sealed under; the wrapper below adds what rules 63 records. */
 /** v72 through v74 envelopes carry the rules 72 state and differ in their version and the pack they were sealed under; no army of them carries a doctrine. */
 /** Rules 76 adds a doctrine value only; a v75 envelope differs in its version and may not name the wings. Rules 77 changes content only; a v76 envelope differs in its version and the pack it was sealed under. */
+/** v75 through v82 envelopes carry the rules 75 state (the ruin's salvage optional from v81) and differ in their version and the pack they were sealed under; the wrapper in parseSave adds what rules 83 records. */
+type Through82 = Omit<z.infer<typeof saveSchema>, 'state'> & { state: z.infer<typeof stateV82Schema> };
+const saveV82Schema = saveSchema.extend({ version: z.literal(82), state: stateV82Schema }).strict();
 /** Rules 78 through 80 change no canonical field; v77 and v78 envelopes differ only in their version and the pack they were sealed under, a v79 envelope only in its version. */
 /** Rules 82 changes no canonical field; a v81 envelope differs only in its version. */
-const saveV81Schema = saveSchema.extend({ version: z.literal(81) }).strict();
+const saveV81Schema = saveSchema.extend({ version: z.literal(81), state: stateV82Schema }).strict();
 /** A v80 envelope carries no salvage; rules 81 adds one optional field to the ruin. */
-const saveV80Schema = saveSchema.extend({ version: z.literal(80) }).strict();
-const saveV79Schema = saveSchema.extend({ version: z.literal(79) }).strict();
-const saveV78Schema = saveSchema.extend({ version: z.literal(78) }).strict();
-const saveV77Schema = saveSchema.extend({ version: z.literal(77) }).strict();
-const saveV76Schema = saveSchema.extend({ version: z.literal(76) }).strict();
-const saveV75Schema = saveSchema.extend({ version: z.literal(75) }).strict();
+const saveV80Schema = saveSchema.extend({ version: z.literal(80), state: stateV82Schema }).strict();
+const saveV79Schema = saveSchema.extend({ version: z.literal(79), state: stateV82Schema }).strict();
+const saveV78Schema = saveSchema.extend({ version: z.literal(78), state: stateV82Schema }).strict();
+const saveV77Schema = saveSchema.extend({ version: z.literal(77), state: stateV82Schema }).strict();
+const saveV76Schema = saveSchema.extend({ version: z.literal(76), state: stateV82Schema }).strict();
+const saveV75Schema = saveSchema.extend({ version: z.literal(75), state: stateV82Schema }).strict();
 type Through74 = Omit<z.infer<typeof saveSchema>, 'state'> & { state: z.infer<typeof stateV74Schema> };
 const saveV74Schema = saveSchema.extend({ version: z.literal(74), state: stateV74Schema }).strict();
 const saveV73Schema = saveSchema.extend({ version: z.literal(73), state: stateV74Schema }).strict();
@@ -638,6 +644,8 @@ function canonicalPayload(state: GameState) {
       unrest: unrestStateSchema.parse([...state.unrest].sort((a, b) => a.settlementId < b.settlementId ? -1 : 1).map(item => ({ ...item }))),
       // Rules 72 appends the shared maps last, by pair.
       mapShares: mapShareStateSchema.parse(state.mapShares.map(item => ({ parties: [item.parties[0], item.parties[1]] as [string, string], turn: item.turn }))),
+      // Rules 83 appends the trade last.
+      trade: tradeStateSchema.parse({ offers: [...state.trade.offers].sort(compareId).map(item => ({ ...item })), agreements: [...state.trade.agreements].sort(compareId).map(item => ({ ...item, parties: [item.parties[0], item.parties[1]] as [string, string] })) }),
   };
   return payload;
 }
@@ -708,6 +716,7 @@ export function serializeGameForVersion(state: GameState, version: RulesVersion)
   if (version < 19) assertNoUnification(state);
   if (version < 50) assertNoAlliances(state);
   if (version < 46) assertNoHearthEvents(state); else if (version < SAVE_VERSION) assertHearthEventsWithin(state, version);
+  if (version < 83) assertNoTrade(state);
   if (version < 81) assertNoSalvage(state);
   if (version < 76) assertNoWings(state);
   if (version < 75) assertNoDeployments(state);
@@ -858,6 +867,7 @@ function envelopeContentHash(state: GameState, version: RulesVersion): string {
   if (version < 20) assertHistoricalSieges(state);
   if (version < 46) assertNoHearthEvents(state); else if (version < SAVE_VERSION) assertHearthEventsWithin(state, version);
   if (version < 39) assertNoArcaneSearches(state);
+  if (version < 83) assertNoTrade(state);
   if (version < 81) assertNoSalvage(state);
   if (version < 76) assertNoWings(state);
   if (version < 75) assertNoDeployments(state);
@@ -908,8 +918,10 @@ function envelopeContentHash(state: GameState, version: RulesVersion): string {
 }
 /** An older envelope never carries newer registers, so its hash never sees them. */
 function payloadForVersion(state: GameState, version: RulesVersion, latest = canonicalPayload(state)) {
-  if (version >= 72) return latest;
-  const { mapShares: _mapShares, ...beforeMapShares } = latest;
+  if (version >= 83) return latest;
+  const { trade: _trade, ...beforeTrade } = latest;
+  if (version >= 72) return beforeTrade;
+  const { mapShares: _mapShares, ...beforeMapShares } = beforeTrade;
   if (version >= 71) return beforeMapShares;
   const { unrest: _unrest, ...beforeUnrest } = beforeMapShares;
   if (version >= 70) return beforeUnrest;
@@ -1352,6 +1364,19 @@ function parseSaveThrough45(raw: unknown): Through45 {
 function parseSave(raw: unknown): z.infer<typeof saveSchema> {
   const version = z.object({ version: z.number().int() }).parse(raw).version;
   if (version === SAVE_VERSION) return saveSchema.parse(raw);
+  // Rules 83 adds the trade as a new register; every older envelope loads with none.
+  const prior = parseSaveThrough82(raw);
+  const state = { ...prior.state, trade: emptyTrade() };
+  return { ...prior, version: SAVE_VERSION, contentHash: CONTENT_HASH, stateChecksum: checksum(JSON.stringify(state)), state };
+}
+function parseSaveThrough82(raw: unknown): Through82 {
+  const version = z.object({ version: z.number().int() }).parse(raw).version;
+  if (version === 82) {
+    const sealed = saveV82Schema.parse(raw);
+    assert(sealed.contentHash === CONTENT_HASH, 'v82 content hash is not a recognized compatible pack');
+    assert(sealed.stateChecksum === checksum(JSON.stringify(sealed.state)), 'v82 snapshot checksum does not match its contents');
+    return { ...sealed, version: SAVE_VERSION };
+  }
   if (version === 81) {
     const sealed = saveV81Schema.parse(raw);
     assert(sealed.contentHash === CONTENT_HASH, 'v81 content hash is not a recognized compatible pack');
@@ -2024,6 +2049,7 @@ export function deserializeGame(text: string): GameState {
     taxes: data.taxes.map(item => ({ ...item })),
     unrest: data.unrest.map(item => ({ ...item })),
     mapShares: data.mapShares.map(item => ({ parties: [item.parties[0], item.parties[1]] as [string, string], turn: item.turn })),
+    trade: { offers: data.trade.offers.map(item => ({ ...item })), agreements: data.trade.agreements.map(item => ({ ...item, parties: [item.parties[0], item.parties[1]] as [string, string] })) },
     roads: data.roads,
     rosterVersion: data.rosterVersion,
     land: data.land,
@@ -2065,6 +2091,7 @@ export function deserializeGame(text: string): GameState {
   validateUnrest(state);
   validateSalvage(state);
   validateMapShares(state);
+  validateTrade(state);
   validateDeployments(state);
   validateSelectionGroups(state);
   validateTheaters(state);

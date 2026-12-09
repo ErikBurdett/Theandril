@@ -1,0 +1,47 @@
+
+Running 1 test using 1 worker
+
+(node:20) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [gameplay] › tests/gameplay/campaign-seed.spec.ts:90:1 › the opening starts the selected culture with the displayed campaign settings (5.3s)
+
+
+  1) [gameplay] › tests/gameplay/campaign-seed.spec.ts:90:1 › the opening starts the selected culture with the displayed campaign settings 
+
+    Error: expect(locator).toBeInViewport() failed
+
+    Locator: getByRole('button', { name: 'Play as Ashen Compact' })
+    Expected: in viewport
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeInViewport" getByRole('button', { name: 'Play as Ashen Compact' }) with timeout 5000ms
+      - waiting for getByRole('button', { name: 'Play as Ashen Compact' })
+
+
+      92 |   await page.goto('/');
+      93 |   const quickStart = page.getByRole('button', { name: 'Play as Ashen Compact' });
+    > 94 |   await expect(quickStart).toBeInViewport();
+         |                            ^
+      95 |   await expect(quickStart).toHaveAccessibleDescription(/Standard world · Continents · 12 major realms · 8 city-states/);
+      96 |   await page.screenshot({ path: info.outputPath('opening-390.png') });
+      97 |   await page.getByRole('combobox', { name: 'Player faction', exact: true }).selectOption('faction.iron_covenant');
+        at /home/telephoneheater/Work/Theandril/tests/gameplay/campaign-seed.spec.ts:94:28
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/theandril-hearth-setup-pass/campaign-seed-the-opening--a0fc8-displayed-campaign-settings-gameplay/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../tmp/theandril-hearth-setup-pass/campaign-seed-the-opening--a0fc8-displayed-campaign-settings-gameplay/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/theandril-hearth-setup-pass/campaign-seed-the-opening--a0fc8-displayed-campaign-settings-gameplay/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/theandril-hearth-setup-pass/campaign-seed-the-opening--a0fc8-displayed-campaign-settings-gameplay/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [gameplay] › tests/gameplay/campaign-seed.spec.ts:90:1 › the opening starts the selected culture with the displayed campaign settings 

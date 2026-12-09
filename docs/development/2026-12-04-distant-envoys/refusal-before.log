@@ -1,0 +1,37 @@
+
+ RUN  v4.1.11 /home/telephoneheater/Work/Theandril
+
+ ❯ |unit| packages/sim/src/clients.test.ts (16 tests | 1 failed | 15 skipped) 30ms
+     × names each refused offer only in its two participants’ journals and keeps the raw notices intact 29ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| packages/sim/src/clients.test.ts > patronage between realms (rules 22) > names each refused offer only in its two participants’ journals and keeps the raw notices intact
+AssertionError: expected [ undefined, undefined ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+-   "Reedbound Council declined patronage from Ashen Compact.",
+-   "Reedbound Council declined patronage from Cinder March.",
++   undefined,
++   undefined,
+  ]
+
+ ❯ packages/sim/src/clients.test.ts:42:69
+     40|     const firstText = `${client!.name} declined patronage from ${patro…
+     41|     const secondText = `${client!.name} declined patronage from ${othe…
+     42|     expect(refusals(client!.id).map(event => event.journalMessage)).to…
+       |                                                                     ^
+     43|     expect(refusals(patron!.id)).toEqual([{ ...first[0], journalMessag…
+     44|     expect(refusals(otherPatron!.id)).toEqual([{ ...second[0], journal…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 skipped (16)
+   Start at  02:47:12
+   Duration  903ms (transform 624ms, setup 0ms, import 805ms, tests 30ms, environment 0ms)
+

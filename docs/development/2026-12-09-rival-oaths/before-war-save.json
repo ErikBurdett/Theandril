@@ -1,0 +1,62 @@
+{
+  "before": "d691d5cd",
+  "command": {
+    "type": "declareWar",
+    "factionId": "faction.ashen_compact",
+    "targetFactionId": "citystate.duskpress"
+  },
+  "result": {
+    "ok": true,
+    "events": [
+      {
+        "turn": 139,
+        "type": "war_declared",
+        "factionId": "faction.ashen_compact",
+        "message": "Ashen Compact declared war on Duskpress."
+      },
+      {
+        "turn": 139,
+        "type": "war_declared",
+        "factionId": "citystate.duskpress",
+        "message": "Ashen Compact declared war on Duskpress."
+      },
+      {
+        "turn": 139,
+        "factionId": "faction.reedbound_council",
+        "type": "patronage_answered",
+        "message": "Reedbound Council enters the war against Ashen Compact for its client Duskpress."
+      },
+      {
+        "turn": 139,
+        "factionId": "citystate.duskpress",
+        "type": "patronage_answered",
+        "message": "Reedbound Council enters the war against Ashen Compact for its client Duskpress."
+      },
+      {
+        "turn": 139,
+        "factionId": "faction.ashen_compact",
+        "type": "patronage_answered",
+        "message": "Reedbound Council enters the war against Ashen Compact for its client Duskpress."
+      }
+    ]
+  },
+  "after": "62ecea8e",
+  "restoreError": "Invalid save: trade binds realms at war",
+  "nextRound": {
+    "hash": "e7e50ce6",
+    "tradeEvents": [
+      {
+        "turn": 140,
+        "factionId": "faction.ashen_compact",
+        "type": "trade_ended",
+        "message": "The war between Ashen Compact and Reedbound Council ended their trade agreement."
+      },
+      {
+        "turn": 140,
+        "factionId": "faction.reedbound_council",
+        "type": "trade_ended",
+        "message": "The war between Ashen Compact and Reedbound Council ended their trade agreement."
+      }
+    ]
+  }
+}

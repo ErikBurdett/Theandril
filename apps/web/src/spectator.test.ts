@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { applyCommand, createGame, getObservation, serializeGame, stateHash } from '@theandril/sim';
+import { applyCommand, createGame, getObservation, landmarks, serializeGame, stateHash } from '@theandril/sim';
 import { getSpectatorObservation } from '../../../packages/sim/src/spectator';
+import { withRules } from '../../../packages/sim/src/rules';
 
 describe('pure spectator map projection', () => {
   it('reveals actual map positions without revealing private read models or changing sight/saves', () => {
@@ -16,7 +17,10 @@ describe('pure spectator map projection', () => {
     expect(map.cells.length).toBeGreaterThan(normal.cells.length);
     expect(map.settlements).toHaveLength(4);
     expect(map.factions).toHaveLength(4);
-    expect(Object.keys(map).sort()).toEqual(['armies', 'cells', 'factionId', 'factions', 'height', 'land', 'ruins', 'settlements', 'wars', 'width']);
+    expect(Object.keys(map).sort()).toEqual(['armies', 'cells', 'factionId', 'factions', 'height', 'land', 'landmarks', 'ruins', 'settlements', 'wars', 'width']);
+    expect(map.landmarks).toEqual(landmarks(game.world).map(({ cell, kindId }) => ({ cell, kindId })));
+    expect(map.landmarks!.length).toBeGreaterThan(normal.landmarks!.length);
+    withRules(game, 50, () => expect(getSpectatorObservation(game, game.turnOwnerId).landmarks).toBeUndefined());
     for (const army of map.armies) {
       expect(Object.keys(army).sort()).toEqual(['carrierId', 'cell', 'domain', 'factionId', 'formationCount', 'id', 'name', 'unitId']);
       expect(army.formationCount).toBe(game.armies[army.id]!.formations.length);

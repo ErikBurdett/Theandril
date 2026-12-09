@@ -1,0 +1,20 @@
+node:net:2369
+      const error = new UVExceptionWithHostPort(rval, 'listen', address, port);
+                    ^
+
+Error: listen EADDRINUSE: address already in use /tmp/tsx-1000/3.pipe
+    at Server.setupListenHandle [as _listen2] (node:net:2369:21)
+    at listenInCluster (node:net:2500:12)
+    at Server.listen (node:net:2642:5)
+    at file:///home/telephoneheater/Work/Theandril/node_modules/.pnpm/tsx@4.23.13/node_modules/tsx/dist/cli.mjs:53:31472
+    at new Promise (<anonymous>)
+    at createIpcServer (file:///home/telephoneheater/Work/Theandril/node_modules/.pnpm/tsx@4.23.13/node_modules/tsx/dist/cli.mjs:53:31450)
+    at async file:///home/telephoneheater/Work/Theandril/node_modules/.pnpm/tsx@4.23.13/node_modules/tsx/dist/cli.mjs:55:542 {
+  code: 'EADDRINUSE',
+  errno: -98,
+  syscall: 'listen',
+  address: '/tmp/tsx-1000/3.pipe',
+  port: -1
+}
+
+Node.js v26.14.0

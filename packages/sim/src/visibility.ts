@@ -1,6 +1,6 @@
 import { neighbors } from '@theandril/mapgen';
 import { armySight } from './army-composition';
-import type { GameState } from './types';
+import type { Army, GameState } from './types';
 import { observeLandCell, refreshLandKnowledge } from './territory';
 import { rulesVersion } from './rules';
 import { rememberRoadCell } from './roads';
@@ -9,6 +9,10 @@ export interface SpatialIndex {
   armies: Map<number, Set<string>>;
   settlements: Map<number, string>;
   visible: Map<string, Map<number, number>>;
+}
+
+export function armyInSight(state: GameState, visible: ReadonlyMap<number, number>, army: Army): boolean {
+  return !state.transports[army.id] && visible.has(army.cell);
 }
 
 const cache = new WeakMap<GameState, SpatialIndex>();

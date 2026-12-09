@@ -183,7 +183,7 @@
       "jsonUrl": "/art/map-works.json",
       "width": 512,
       "height": 512,
-      "sha256": "bbf53f6d34b2208ca9c645def54bdd0269b73eb910be816d46495b2d836f4cfc"
+      "sha256": "d6916c25d1e7d6c2247c947743b41ef39a689bd2d3bf6fb8bd46621326cb27b7"
     },
     {
       "id": "battle",
@@ -28748,6 +28748,242 @@
       ]
     },
     {
+      "id": "landmark.drowned_causeway",
+      "type": "map-object",
+      "status": "ATLASED",
+      "contentIds": [
+        "landmark.drowned_causeway"
+      ],
+      "nativeResolution": {
+        "width": 64,
+        "height": 64
+      },
+      "pivot": [
+        32,
+        48
+      ],
+      "previewUrl": null,
+      "runtime": {
+        "id": "landmark.drowned_causeway",
+        "type": "map-object",
+        "status": "ATLASED",
+        "contentIds": [
+          "landmark.drowned_causeway"
+        ],
+        "nativeResolution": {
+          "width": 64,
+          "height": 64
+        },
+        "pivot": [
+          32,
+          48
+        ],
+        "atlasId": "map-works",
+        "frames": [
+          {
+            "id": "landmark.drowned_causeway/idle/se/0",
+            "frame": {
+              "x": 284,
+              "y": 144,
+              "w": 64,
+              "h": 64
+            },
+            "direction": "se",
+            "state": "idle",
+            "index": 0,
+            "durationMs": 250
+          }
+        ],
+        "clips": [
+          {
+            "id": "landmark.drowned_causeway/idle/se",
+            "direction": "se",
+            "state": "idle",
+            "frames": [
+              "landmark.drowned_causeway/idle/se/0"
+            ],
+            "durationsMs": [
+              250
+            ],
+            "loop": false
+          }
+        ],
+        "validation": {
+          "score": 100,
+          "passed": true,
+          "reportPath": "assets/art/reports/landmark.drowned_causeway.approved.json"
+        },
+        "provenance": {
+          "provider": "codex-imagegen",
+          "model": "not-exposed-by-tool",
+          "promptHash": "cbb363960191effc687d46dfd5e2e3c3834a85e1ac21ff788f4092af4abb2ce0",
+          "sourceRefs": [
+            "assets/art/source/landmarks/landmark.drowned_causeway-v2.png",
+            "assets/art/source/landmarks/revisions.json"
+          ],
+          "licenseNotes": [
+            "Original commissioned for Theandril using the built-in image generator with a text-only brief. Service terms apply."
+          ]
+        },
+        "review": {
+          "reviewer": "Codex art review",
+          "reviewedAt": "2026-12-04T04:11:19.312Z",
+          "notes": "Two broad diagonally aligned salt-grey paving sections retain their seam divisions, raised curb and broken blue-green middle at native size. Lower profile and cool plane read distinctly from the Stair.\nReviewed candidate 4deeb281c7ca981f4b0cfd7b55ab2eb01eaba0bf2a333d55307bf4fa5ce7bc3e; byte-identical frames and evidence retained in the approved source directory.",
+          "evidencePaths": [
+            "assets/art/reviews/e2126afab1eeab3969da585853ef53833fca98d5ceee7e37e0b4f4110378b691.png"
+          ],
+          "inputHash": "a61dafad948468170130aff611f202b5eb2f033395b126c4b91c604144ffd3c6"
+        }
+      },
+      "validation": {
+        "score": 100,
+        "passed": true,
+        "reportPath": "assets/art/reports/landmark.drowned_causeway.approved.json"
+      },
+      "provenance": {
+        "provider": "codex-imagegen",
+        "model": "not-exposed-by-tool",
+        "promptHash": "cbb363960191effc687d46dfd5e2e3c3834a85e1ac21ff788f4092af4abb2ce0",
+        "sourceRefs": [
+          "assets/art/source/landmarks/landmark.drowned_causeway-v2.png",
+          "assets/art/source/landmarks/revisions.json"
+        ],
+        "licenseNotes": [
+          "Original commissioned for Theandril using the built-in image generator with a text-only brief. Service terms apply."
+        ]
+      },
+      "review": {
+        "reviewer": "Codex art review",
+        "reviewedAt": "2026-12-04T04:11:19.312Z",
+        "notes": "Two broad diagonally aligned salt-grey paving sections retain their seam divisions, raised curb and broken blue-green middle at native size. Lower profile and cool plane read distinctly from the Stair.\nReviewed candidate 4deeb281c7ca981f4b0cfd7b55ab2eb01eaba0bf2a333d55307bf4fa5ce7bc3e; byte-identical frames and evidence retained in the approved source directory.",
+        "evidencePaths": [
+          "assets/art/reviews/e2126afab1eeab3969da585853ef53833fca98d5ceee7e37e0b4f4110378b691.png"
+        ],
+        "inputHash": "a61dafad948468170130aff611f202b5eb2f033395b126c4b91c604144ffd3c6"
+      },
+      "reasons": [
+        "Bound to an existing observation-derived gameplay renderer or faction UI."
+      ]
+    },
+    {
+      "id": "landmark.witness_stair",
+      "type": "map-object",
+      "status": "ATLASED",
+      "contentIds": [
+        "landmark.witness_stair"
+      ],
+      "nativeResolution": {
+        "width": 64,
+        "height": 64
+      },
+      "pivot": [
+        32,
+        48
+      ],
+      "previewUrl": null,
+      "runtime": {
+        "id": "landmark.witness_stair",
+        "type": "map-object",
+        "status": "ATLASED",
+        "contentIds": [
+          "landmark.witness_stair"
+        ],
+        "nativeResolution": {
+          "width": 64,
+          "height": 64
+        },
+        "pivot": [
+          32,
+          48
+        ],
+        "atlasId": "map-works",
+        "frames": [
+          {
+            "id": "landmark.witness_stair/idle/se/0",
+            "frame": {
+              "x": 354,
+              "y": 144,
+              "w": 64,
+              "h": 64
+            },
+            "direction": "se",
+            "state": "idle",
+            "index": 0,
+            "durationMs": 250
+          }
+        ],
+        "clips": [
+          {
+            "id": "landmark.witness_stair/idle/se",
+            "direction": "se",
+            "state": "idle",
+            "frames": [
+              "landmark.witness_stair/idle/se/0"
+            ],
+            "durationsMs": [
+              250
+            ],
+            "loop": false
+          }
+        ],
+        "validation": {
+          "score": 100,
+          "passed": true,
+          "reportPath": "assets/art/reports/landmark.witness_stair.approved.json"
+        },
+        "provenance": {
+          "provider": "codex-imagegen",
+          "model": "not-exposed-by-tool",
+          "promptHash": "74b3fd270eec5f25f01a1d329a50d4de2a38968808fe643174dd623c117ef7ff",
+          "sourceRefs": [
+            "assets/art/source/landmarks/landmark.witness_stair-v1.png",
+            "assets/art/source/landmarks/generation.json"
+          ],
+          "licenseNotes": [
+            "Original commissioned for Theandril using the built-in image generator with a text-only brief. Service terms apply."
+          ]
+        },
+        "review": {
+          "reviewer": "Codex art review",
+          "reviewedAt": "2026-12-04T04:11:19.314Z",
+          "notes": "Warm limestone treads alternate with dark risers on the diagonal flight; an upright Witness stone marks the highest landing. Native and 4x sheets retain the outcrop and a clear silhouette.\nReviewed candidate aa131dee3fc0d3066526a9464e7b24cad2665fd2467bf974222641ceab2d11b9; byte-identical frames and evidence retained in the approved source directory.",
+          "evidencePaths": [
+            "assets/art/reviews/11dcee4397c634aade0993225df3d69ebe0abd19cdd01ae2d335ee481d73bfdf.png"
+          ],
+          "inputHash": "aa46ba207a9beb36c4dcd9da424273290d9d283645e416396e6a33455fc88596"
+        }
+      },
+      "validation": {
+        "score": 100,
+        "passed": true,
+        "reportPath": "assets/art/reports/landmark.witness_stair.approved.json"
+      },
+      "provenance": {
+        "provider": "codex-imagegen",
+        "model": "not-exposed-by-tool",
+        "promptHash": "74b3fd270eec5f25f01a1d329a50d4de2a38968808fe643174dd623c117ef7ff",
+        "sourceRefs": [
+          "assets/art/source/landmarks/landmark.witness_stair-v1.png",
+          "assets/art/source/landmarks/generation.json"
+        ],
+        "licenseNotes": [
+          "Original commissioned for Theandril using the built-in image generator with a text-only brief. Service terms apply."
+        ]
+      },
+      "review": {
+        "reviewer": "Codex art review",
+        "reviewedAt": "2026-12-04T04:11:19.314Z",
+        "notes": "Warm limestone treads alternate with dark risers on the diagonal flight; an upright Witness stone marks the highest landing. Native and 4x sheets retain the outcrop and a clear silhouette.\nReviewed candidate aa131dee3fc0d3066526a9464e7b24cad2665fd2467bf974222641ceab2d11b9; byte-identical frames and evidence retained in the approved source directory.",
+        "evidencePaths": [
+          "assets/art/reviews/11dcee4397c634aade0993225df3d69ebe0abd19cdd01ae2d335ee481d73bfdf.png"
+        ],
+        "inputHash": "aa46ba207a9beb36c4dcd9da424273290d9d283645e416396e6a33455fc88596"
+      },
+      "reasons": [
+        "Bound to an existing observation-derived gameplay renderer or faction UI."
+      ]
+    },
+    {
       "id": "map.resource",
       "type": "map-object",
       "status": "ATLASED",
@@ -29491,7 +29727,7 @@
           {
             "id": "resource.ashglass/idle/se/0",
             "frame": {
-              "x": 284,
+              "x": 424,
               "y": 144,
               "w": 64,
               "h": 64
@@ -29609,8 +29845,8 @@
           {
             "id": "resource.copper/idle/se/0",
             "frame": {
-              "x": 354,
-              "y": 144,
+              "x": 4,
+              "y": 214,
               "w": 64,
               "h": 64
             },
@@ -29727,8 +29963,8 @@
           {
             "id": "resource.grain/idle/se/0",
             "frame": {
-              "x": 424,
-              "y": 144,
+              "x": 74,
+              "y": 214,
               "w": 64,
               "h": 64
             },
@@ -29845,7 +30081,7 @@
           {
             "id": "resource.horses/idle/se/0",
             "frame": {
-              "x": 4,
+              "x": 144,
               "y": 214,
               "w": 64,
               "h": 64
@@ -29963,7 +30199,7 @@
           {
             "id": "resource.iron/idle/se/0",
             "frame": {
-              "x": 74,
+              "x": 214,
               "y": 214,
               "w": 64,
               "h": 64
@@ -30081,7 +30317,7 @@
           {
             "id": "resource.salt/idle/se/0",
             "frame": {
-              "x": 144,
+              "x": 284,
               "y": 214,
               "w": 64,
               "h": 64
@@ -30199,7 +30435,7 @@
           {
             "id": "resource.silver/idle/se/0",
             "frame": {
-              "x": 214,
+              "x": 354,
               "y": 214,
               "w": 64,
               "h": 64
@@ -30317,7 +30553,7 @@
           {
             "id": "resource.timber/idle/se/0",
             "frame": {
-              "x": 284,
+              "x": 424,
               "y": 214,
               "w": 64,
               "h": 64

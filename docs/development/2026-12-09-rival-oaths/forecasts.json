@@ -1,0 +1,351 @@
+{
+  "timing": {
+    "scope": "Full player-worker observations. Times exclude serialization, clone and command execution.",
+    "warmupPairsPerSeat": 6,
+    "alternatingPairsPerSeat": 30
+  },
+  "campaigns": [
+    {
+      "file": "./duskpress.theandril",
+      "seed": 74,
+      "turn": 139,
+      "hash": "d691d5cd",
+      "coverage": {
+        "cases": 50,
+        "legal": 33,
+        "blocked": 17,
+        "joins": 11,
+        "bound": 0,
+        "alreadyAtWar": 3
+      },
+      "reasons": {
+        "Scout a faction before declaring war.": 3,
+        "These factions are already at war.": 8,
+        "Patron and client do not make war on each other. End the obligation first.": 6
+      },
+      "newWars": {
+        "ally": 0,
+        "patron": 11
+      },
+      "seats": [
+        {
+          "id": "faction.ashen_compact",
+          "knownTargets": 7,
+          "legal": 4,
+          "blocked": 3,
+          "extraBytes": 632,
+          "medianPlainMs": 5.234,
+          "medianForecastMs": 6.078,
+          "medianPairedDeltaMs": 0.04
+        },
+        {
+          "id": "faction.reedbound_council",
+          "knownTargets": 6,
+          "legal": 3,
+          "blocked": 3,
+          "extraBytes": 582,
+          "medianPlainMs": 3.58,
+          "medianForecastMs": 4.003,
+          "medianPairedDeltaMs": 0.183
+        },
+        {
+          "id": "faction.cinder_march",
+          "knownTargets": 7,
+          "legal": 4,
+          "blocked": 3,
+          "extraBytes": 592,
+          "medianPlainMs": 4.108,
+          "medianForecastMs": 4.447,
+          "medianPairedDeltaMs": 0.66
+        },
+        {
+          "id": "faction.glass_tide",
+          "knownTargets": 6,
+          "legal": 4,
+          "blocked": 2,
+          "extraBytes": 557,
+          "medianPlainMs": 2.619,
+          "medianForecastMs": 2.681,
+          "medianPairedDeltaMs": 0.01
+        },
+        {
+          "id": "citystate.duskpress",
+          "knownTargets": 6,
+          "legal": 3,
+          "blocked": 3,
+          "extraBytes": 507,
+          "medianPlainMs": 2.067,
+          "medianForecastMs": 1.974,
+          "medianPairedDeltaMs": -0.122
+        },
+        {
+          "id": "citystate.fenlock",
+          "knownTargets": 4,
+          "legal": 4,
+          "blocked": 0,
+          "extraBytes": 339,
+          "medianPlainMs": 2.035,
+          "medianForecastMs": 1.992,
+          "medianPairedDeltaMs": -0.041
+        },
+        {
+          "id": "citystate.longgrass",
+          "knownTargets": 7,
+          "legal": 6,
+          "blocked": 1,
+          "extraBytes": 568,
+          "medianPlainMs": 3.068,
+          "medianForecastMs": 3.145,
+          "medianPairedDeltaMs": 0.096
+        },
+        {
+          "id": "citystate.ossary",
+          "knownTargets": 7,
+          "legal": 5,
+          "blocked": 2,
+          "extraBytes": 525,
+          "medianPlainMs": 2.185,
+          "medianForecastMs": 2.241,
+          "medianPairedDeltaMs": 0
+        }
+      ],
+      "maxExtraBytesPerSeat": 632,
+      "medianOfSeatPairedDeltasMs": 0.025
+    },
+    {
+      "file": "../2026-12-03-coalition-terms/coalition-campaign.theandril",
+      "seed": 20260905,
+      "turn": 149,
+      "hash": "85b916da",
+      "coverage": {
+        "cases": 172,
+        "legal": 42,
+        "blocked": 130,
+        "joins": 12,
+        "bound": 4,
+        "alreadyAtWar": 2
+      },
+      "reasons": {
+        "A binding peace protects this faction until turn 152.": 8,
+        "A binding peace protects this faction until turn 156.": 2,
+        "A binding peace protects this faction until turn 158.": 4,
+        "Scout a faction before declaring war.": 56,
+        "Patron and client do not make war on each other. End the obligation first.": 10,
+        "A binding peace protects this faction until turn 157.": 6,
+        "A binding peace protects this faction until turn 151.": 4,
+        "These factions are already at war.": 32,
+        "A binding peace protects this faction until turn 150.": 4,
+        "A binding peace protects this faction until turn 153.": 2,
+        "Allied realms do not make war on each other. Renounce the alliance first.": 2
+      },
+      "newWars": {
+        "ally": 4,
+        "patron": 8
+      },
+      "seats": [
+        {
+          "id": "faction.ashen_compact",
+          "knownTargets": 7,
+          "legal": 1,
+          "blocked": 6,
+          "extraBytes": 608,
+          "medianPlainMs": 4.1,
+          "medianForecastMs": 4.124,
+          "medianPairedDeltaMs": 0.041
+        },
+        {
+          "id": "faction.reedbound_council",
+          "knownTargets": 10,
+          "legal": 2,
+          "blocked": 8,
+          "extraBytes": 1016,
+          "medianPlainMs": 4.259,
+          "medianForecastMs": 4.351,
+          "medianPairedDeltaMs": 0.051
+        },
+        {
+          "id": "faction.cinder_march",
+          "knownTargets": 7,
+          "legal": 1,
+          "blocked": 6,
+          "extraBytes": 573,
+          "medianPlainMs": 4.971,
+          "medianForecastMs": 5.113,
+          "medianPairedDeltaMs": 0.115
+        },
+        {
+          "id": "faction.glass_tide",
+          "knownTargets": 9,
+          "legal": 2,
+          "blocked": 7,
+          "extraBytes": 833,
+          "medianPlainMs": 3.677,
+          "medianForecastMs": 3.629,
+          "medianPairedDeltaMs": 0.009
+        },
+        {
+          "id": "faction.iron_covenant",
+          "knownTargets": 11,
+          "legal": 5,
+          "blocked": 6,
+          "extraBytes": 1093,
+          "medianPlainMs": 1.538,
+          "medianForecastMs": 1.555,
+          "medianPairedDeltaMs": 0.016
+        },
+        {
+          "id": "faction.sepulchral_synod",
+          "knownTargets": 9,
+          "legal": 2,
+          "blocked": 7,
+          "extraBytes": 843,
+          "medianPlainMs": 1.672,
+          "medianForecastMs": 1.698,
+          "medianPairedDeltaMs": 0.034
+        },
+        {
+          "id": "faction.mire_courts",
+          "knownTargets": 8,
+          "legal": 1,
+          "blocked": 7,
+          "extraBytes": 708,
+          "medianPlainMs": 1.744,
+          "medianForecastMs": 1.747,
+          "medianPairedDeltaMs": -0.007
+        },
+        {
+          "id": "faction.saltwind_remnant",
+          "knownTargets": 10,
+          "legal": 3,
+          "blocked": 7,
+          "extraBytes": 1030,
+          "medianPlainMs": 2.019,
+          "medianForecastMs": 2.053,
+          "medianPairedDeltaMs": 0.012
+        },
+        {
+          "id": "faction.wardhall_remnant",
+          "knownTargets": 8,
+          "legal": 2,
+          "blocked": 6,
+          "extraBytes": 696,
+          "medianPlainMs": 1.447,
+          "medianForecastMs": 1.493,
+          "medianPairedDeltaMs": 0.019
+        },
+        {
+          "id": "faction.rimehorn_clans",
+          "knownTargets": 8,
+          "legal": 1,
+          "blocked": 7,
+          "extraBytes": 633,
+          "medianPlainMs": 1.899,
+          "medianForecastMs": 1.887,
+          "medianPairedDeltaMs": 0.001
+        },
+        {
+          "id": "faction.sable_steppe",
+          "knownTargets": 13,
+          "legal": 4,
+          "blocked": 9,
+          "extraBytes": 1047,
+          "medianPlainMs": 2.181,
+          "medianForecastMs": 2.177,
+          "medianPairedDeltaMs": 0.007
+        },
+        {
+          "id": "faction.morrow_spore",
+          "knownTargets": 9,
+          "legal": 2,
+          "blocked": 7,
+          "extraBytes": 774,
+          "medianPlainMs": 2.018,
+          "medianForecastMs": 2.035,
+          "medianPairedDeltaMs": 0.026
+        },
+        {
+          "id": "citystate.chalkvigil",
+          "knownTargets": 10,
+          "legal": 4,
+          "blocked": 6,
+          "extraBytes": 954,
+          "medianPlainMs": 1.831,
+          "medianForecastMs": 1.828,
+          "medianPairedDeltaMs": 0.012
+        },
+        {
+          "id": "citystate.cullethaven",
+          "knownTargets": 9,
+          "legal": 4,
+          "blocked": 5,
+          "extraBytes": 898,
+          "medianPlainMs": 1.242,
+          "medianForecastMs": 1.25,
+          "medianPairedDeltaMs": -0.005
+        },
+        {
+          "id": "citystate.dunwell",
+          "knownTargets": 7,
+          "legal": 2,
+          "blocked": 5,
+          "extraBytes": 598,
+          "medianPlainMs": 1.288,
+          "medianForecastMs": 1.286,
+          "medianPairedDeltaMs": -0.001
+        },
+        {
+          "id": "citystate.fenlock",
+          "knownTargets": 7,
+          "legal": 1,
+          "blocked": 6,
+          "extraBytes": 613,
+          "medianPlainMs": 1.271,
+          "medianForecastMs": 1.259,
+          "medianPairedDeltaMs": 0.01
+        },
+        {
+          "id": "citystate.longgrass",
+          "knownTargets": 8,
+          "legal": 2,
+          "blocked": 6,
+          "extraBytes": 837,
+          "medianPlainMs": 1.164,
+          "medianForecastMs": 1.179,
+          "medianPairedDeltaMs": 0.017
+        },
+        {
+          "id": "citystate.ossary",
+          "knownTargets": 6,
+          "legal": 0,
+          "blocked": 6,
+          "extraBytes": 520,
+          "medianPlainMs": 0.956,
+          "medianForecastMs": 0.96,
+          "medianPairedDeltaMs": 0.004
+        },
+        {
+          "id": "citystate.reedgate",
+          "knownTargets": 7,
+          "legal": 2,
+          "blocked": 5,
+          "extraBytes": 541,
+          "medianPlainMs": 0.827,
+          "medianForecastMs": 0.821,
+          "medianPairedDeltaMs": -0.003
+        },
+        {
+          "id": "citystate.willowmere",
+          "knownTargets": 9,
+          "legal": 1,
+          "blocked": 8,
+          "extraBytes": 746,
+          "medianPlainMs": 1.264,
+          "medianForecastMs": 1.268,
+          "medianPairedDeltaMs": 0.007
+        }
+      ],
+      "maxExtraBytesPerSeat": 1093,
+      "medianOfSeatPairedDeltasMs": 0.011
+    }
+  ]
+}

@@ -2,6 +2,8 @@ import { z } from 'zod';
 export * from './faction-art';
 export * from './presentation-role';
 
+export const LANDMARK_ART_IDS = ['landmark.witness_stair', 'landmark.drowned_causeway'] as const;
+
 export const assetIdSchema = z.string().min(1).max(120).regex(/^[a-z][a-z0-9]*(?:[._/-][a-z0-9]+)*$/);
 export const hashSchema = z.string().regex(/^[a-f0-9]{64}$/);
 export const assetTypeSchema = z.enum(['unit', 'monster', 'terrain', 'settlement', 'map-object', 'effect', 'ui', 'portrait']);

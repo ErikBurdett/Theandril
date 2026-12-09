@@ -2,6 +2,69 @@ import { expect, test } from 'vitest';
 import { createGame, getObservation, serializeGame, stateHash } from '@theandril/sim';
 import { applyRecordedCommand, createArchive, generateChronicles, parseArchive, replayArchive } from './index';
 import { conquestCampaign, CONQUEST_FIXTURE } from '../../test-fixtures/src/conquest-fixture';
+import { unificationCampaign } from '../../test-fixtures/src/victory-fixture';
+
+test('the tome names both sides of each refused envoy while the technical archive retains both notices', () => {
+  const game = unificationCampaign();
+  const [patron, client] = game.factions;
+  const terms = { giftCoin: 40, tributeCoin: 3, termTurns: 40 };
+  const first = createArchive(game, { mode: 'player', coverage: 'from-save' });
+  expect(applyRecordedCommand(game, first, { type: 'proposeClient', factionId: patron!.id, targetFactionId: client!.id, terms }).ok).toBe(true);
+  // Import after the proposal. Only the recipient's response and the parties
+  // who actually received that response are available in the new archive.
+  const archive = createArchive(game, { mode: 'player', coverage: 'from-save' });
+  const issue = (command: Parameters<typeof applyRecordedCommand>[2]) => expect(applyRecordedCommand(game, archive, command).ok).toBe(true);
+  issue({ type: 'respondClient', factionId: client!.id, offerId: game.diplomacy.clientOffers[0]!.id, accept: false });
+  issue({ type: 'endTurn', factionId: game.turnOwnerId });
+  issue({ type: 'proposeClient', factionId: patron!.id, targetFactionId: client!.id, terms });
+  issue({ type: 'respondClient', factionId: client!.id, offerId: game.diplomacy.clientOffers[0]!.id, accept: false });
+  for (let round = 0; round < game.projects[0]!.requiredTurns; round++) issue({ type: 'endTurn', factionId: game.turnOwnerId });
+
+  const refusal = `${client!.name} declined patronage from ${patron!.name}.`;
+  const documents = generateChronicles(game, archive);
+  const chapters = documents.history.chapters.filter(chapter => chapter.paragraphs.includes(refusal));
+  expect(chapters.map(chapter => chapter.turnFrom)).toEqual([archive.initialTurn, archive.initialTurn + 1]);
+  expect(chapters.flatMap(chapter => chapter.paragraphs).filter(line => line === refusal)).toHaveLength(2);
+  expect(documents.historyText).not.toContain('was refused.');
+  expect(JSON.parse(documents.technical).records).toEqual(archive.records);
+  expect(archive.records.flatMap(record => record.events).filter(event => event.type === 'client_refused')).toHaveLength(4);
+  expect(stateHash(replayArchive(archive))).toBe(stateHash(game));
+
+  // A one-sided archival notice cannot identify the proposer.
+  const oneSided = structuredClone(archive);
+  oneSided.records[0]!.events = oneSided.records[0]!.events.filter(event => event.factionId === client!.id);
+  const partial = generateChronicles(game, oneSided).history.chapters.find(chapter => chapter.turnFrom === archive.initialTurn && chapter.title.startsWith('Turn'))!;
+  expect(partial.paragraphs).toContain(oneSided.records[0]!.events[0]!.message);
+  expect(partial.paragraphs).not.toContain(refusal);
+});
+
+test('the history names the client that withdrew and prints world news once without assigning it to a witness', () => {
+  const game = unificationCampaign();
+  const [patron, client] = game.factions;
+  const archive = createArchive(game, { mode: 'player', coverage: 'from-save' });
+  const issue = (command: Parameters<typeof applyRecordedCommand>[2]) => expect(applyRecordedCommand(game, archive, command).ok).toBe(true);
+  issue({ type: 'proposeClient', factionId: patron!.id, targetFactionId: client!.id, terms: { giftCoin: 0, tributeCoin: 0, termTurns: 20 } });
+  issue({ type: 'respondClient', factionId: client!.id, offerId: game.diplomacy.clientOffers[0]!.id, accept: true });
+  issue({ type: 'endTurn', factionId: game.turnOwnerId });
+  issue({ type: 'renounceClient', factionId: client!.id });
+  // The patron holds eight hearths independently. This withdrawal cannot stop it.
+  const bid = game.projects[0]!;
+  for (let round = 0; round < bid.requiredTurns; round++) issue({ type: 'endTurn', factionId: game.turnOwnerId });
+  const documents = generateChronicles(game, archive);
+  const lines = documents.history.chapters.flatMap(chapter => chapter.paragraphs);
+  const notices = archive.records.flatMap(record => record.events);
+  for (const type of ['victory_project_started', 'campaign_victory']) {
+    const copies = notices.filter(event => event.type === type);
+    expect(copies).toHaveLength(2);
+    const printed = copies[0]!.message.replace('holding 8 of 9', 'directly holding 8 of 9');
+    expect(printed).toContain('directly holding 8 of 9');
+    expect(lines.filter(line => line.includes(printed))).toEqual([printed]);
+  }
+  const breach = notices.find(event => event.type === 'client_broken')!;
+  expect(lines.filter(line => line.includes(breach.message))).toEqual([`${client!.name} withdrew its oath to ${patron!.name}. ${breach.message}`]);
+  expect(JSON.parse(documents.technical).records).toEqual(archive.records);
+  expect(stateHash(replayArchive(archive))).toBe(stateHash(game));
+});
 
 test('retains every command and event after the bounded campaign feed rotates', () => {
   const game = createGame({ seed: 17, size: 'tiny' });

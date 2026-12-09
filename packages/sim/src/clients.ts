@@ -34,6 +34,12 @@ export type ClientOffer = z.infer<typeof clientOfferSchema>;
 export type ClientBond = z.infer<typeof clientBondSchema>;
 export type ObservedClientOffer = ClientOffer & { acceptanceBlocker: string | null };
 
+/** Tribute is collected on entry to a new turn, strictly before expiry. */
+export function clientTributeSchedule(currentTurn: number, expiresTurn: number, tributeCoin: number) {
+  const payments = Math.max(0, expiresTurn - currentTurn - 1);
+  return { payments, totalCoin: payments * tributeCoin };
+}
+
 export const clientCommandSchemas = [
   z.object({ type: z.literal('proposeClient'), factionId: id, targetFactionId: id, terms: clientTermsSchema }).strict(),
   z.object({ type: z.literal('respondClient'), factionId: id, offerId: id, accept: z.boolean() }).strict(),
@@ -45,6 +51,24 @@ const fail = (error: string): CommandResult => ({ ok: false, error, events: [] }
 const byId = (a: { id: string }, b: { id: string }): number => a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 const pairEvents = (state: GameState, a: string, b: string, type: string, message: string): DomainEvent[] =>
   [a, b].map(factionId => ({ turn: state.turn, factionId, type, message }));
+
+export function describePatronageRefusal(clientName: string, patronName: string): string {
+  return `${clientName} declined patronage from ${patronName}.`;
+}
+
+/** pairEvents emits the patron's notice first, then the client's. The saved
+ * event window can start in the middle of a pair. Only name a complete pair. */
+export function patronageRefusalInJournal(state: GameState, index: number): string | undefined {
+  const notice = state.events[index]!;
+  const sameNotice = (other?: DomainEvent) => other?.type === notice.type && other.turn === notice.turn && other.message === notice.message;
+  const start = sameNotice(state.events[index - 1]) ? index - 1 : index;
+  const first = state.events[start]!, second = state.events[start + 1];
+  if (!second || !sameNotice(second) || first.factionId === second.factionId ||
+    sameNotice(state.events[start - 1]) || sameNotice(state.events[start + 2])) return;
+  const patron = state.factions.find(realm => realm.id === first.factionId);
+  const client = state.factions.find(realm => realm.id === second.factionId);
+  if (patron && client) return describePatronageRefusal(client.name, patron.name);
+}
 
 export const patronOf = (state: GameState, factionId: string): ClientBond | undefined =>
   state.diplomacy.clients.find(bond => bond.clientId === factionId);

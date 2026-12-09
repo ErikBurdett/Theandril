@@ -159,17 +159,18 @@ describe('observed-only next-action navigation', () => {
     expect(actionCandidates(view).armies.some(item => item.id === 'army.2')).toBe(false);
   });
 
-  it('groups what wants a decision by cause, largest first', () => {
+  it('puts attrition and interrupted orders ahead of larger routine queues', () => {
     const candidate = (id: string, cause: ActionCandidate['cause']): ActionCandidate => ({ id, name: id, cell: 1, reason: '', cause });
     expect(actionGroups({
-      armies: [candidate('army.1', 'movement'), candidate('army.2', 'movement'), candidate('army.3', 'route-interrupted')],
+      armies: [candidate('army.1', 'movement'), candidate('army.2', 'movement'), candidate('army.3', 'route-interrupted'), candidate('army.4', 'out-of-supply')],
       settlements: [candidate('settlement.1', 'charter-stalled')],
       households: [{ ...candidate('settlement.2', 'households'), unassignedHouseholds: 3 }],
       theaters: [],
     })).toEqual([
-      { kind: 'army', cause: 'movement', count: 2, label: '2 companies with movement remaining' },
+      { kind: 'army', cause: 'out-of-supply', count: 1, label: '1 company out of supply' },
       { kind: 'army', cause: 'route-interrupted', count: 1, label: '1 company with an interrupted route' },
       { kind: 'settlement', cause: 'charter-stalled', count: 1, label: '1 hearth with a stalled charter' },
+      { kind: 'army', cause: 'movement', count: 2, label: '2 companies with movement remaining' },
       { kind: 'household', cause: 'households', count: 1, label: '1 hearth with unassigned households' },
     ]);
     expect(actionGroups({ armies: [], settlements: [], households: [], theaters: [] })).toEqual([]);

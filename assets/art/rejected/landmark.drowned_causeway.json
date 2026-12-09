@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "id": "landmark.drowned_causeway",
+  "type": "map-object",
+  "status": "REJECTED",
+  "version": 1,
+  "nativeResolution": {
+    "width": 64,
+    "height": 64
+  },
+  "paletteId": "theandril-master-v1",
+  "contentIds": [
+    "landmark.drowned_causeway"
+  ],
+  "prompt": "An original Theandril strategy map prop on a fully transparent canvas. Imagine it already drawn as 48-pixel-tall, hand-clustered medieval dark-fantasy isometric pixel art with a crisp readable silhouette and broad deliberate steps in value. Three-quarter game perspective, viewing down at about 40 degrees from the southeast. Fully contained object with ample clear space on all sides. Palette: weathered grey-beige limestone, soot-dark local outlines, pale buff wear on northwest edges, subdued moss and peat. No human figures, labels, text, hex tile, border, icon background, halo, cast shadow outside its footprint or scenery beyond the object. Subtle upper-left light. No gradients. Large pixel clusters readable when tiny, selective broken edges. The Drowned Causeway is a LONG LOW diagonal run of three broken groups of ancient paved tidal roadway, all on one shallow line receding from the lower left toward the upper right. Large crumbling dark charcoal cobbles, cool green seaweed clinging to their seams, worn pale salt lines below each face, gaps of tiny slate-blue water exposing the break in the road. Two short leaning broken edge-stones. No arches, stairs, towering rocks or bridge. The top of the nearly flat lane must dominate; its weathered slab breaks and stepped-back water-worn tip should read when tiny. Wide footprint about 2.1:1; no water tile, no coastline, only a few shadowed ripples abutting stones, outside fully transparent.",
+  "frames": [
+    {
+      "id": "landmark.drowned_causeway/idle/se/0",
+      "direction": "se",
+      "state": "idle",
+      "index": 0,
+      "durationMs": 250,
+      "pivot": [
+        32,
+        48
+      ],
+      "sourcePath": "assets/art/rejected/landmark.drowned_causeway/0c6893627d01f3e0be0130354788cd8ebd32e054ea8e730385fa05c562dd961a/frame-0.png"
+    }
+  ],
+  "animation": {
+    "states": {
+      "idle": {
+        "frames": 1,
+        "fps": 4,
+        "loop": false
+      }
+    }
+  },
+  "provenance": {
+    "provider": "codex-imagegen",
+    "model": "not-exposed-by-tool",
+    "promptHash": "56b7b2057e4ab6cc63437ffe4a8464d100a11f0adbdf56e0d4dc93709e885e28",
+    "sourceRefs": [
+      "assets/art/source/landmarks/landmark.drowned_causeway-v1.png",
+      "assets/art/source/landmarks/generation.json"
+    ],
+    "licenseNotes": [
+      "Original commissioned for Theandril using the built-in image generator with a text-only brief. Service terms apply."
+    ]
+  },
+  "createdAt": "2026-12-04T04:05:07.713Z",
+  "referenceHashes": [
+    "4cca247f5b74e0f03073939016c4342617db08f783ac8ce5da70ea91931d254f",
+    "1759b9de712e03813a9eea3e6bf12883980a98980a396b609e9fc45ea73c9c27"
+  ],
+  "processing": [
+    {
+      "tool": "theandril-landmark-extraction",
+      "version": "1",
+      "profile": "registered-map-prop-64",
+      "settingsHash": "b73d359aa30ed7f84538ed0bcad5e88647d5fd470d03257a489bb9d18c765a12",
+      "inputHash": "4cca247f5b74e0f03073939016c4342617db08f783ac8ce5da70ea91931d254f",
+      "outputHash": "d5dafa63f546a27a25c430756b463be203f903a4f715e5d7d9699dc68d30349e"
+    },
+    {
+      "tool": "theandril-grid-enlarge",
+      "version": "1",
+      "profile": "nearest-4x",
+      "settingsHash": "923ad9e54011c5b01ca2f9aa71e27257ed5e176c71a398f8838be07c1b58c9dc",
+      "inputHash": "d5dafa63f546a27a25c430756b463be203f903a4f715e5d7d9699dc68d30349e",
+      "outputHash": "49bd09772682fe1263cc4b5f8ffcd7e4096c087515273f5e8edb3c6164688373"
+    },
+    {
+      "tool": "spritefusion-pixel-snapper",
+      "version": "spritefusion-pixel-snapper 1.0.0",
+      "profile": "fixed-palette-pixel4",
+      "settingsHash": "f1bbe64771c9612a7a1d9af1e75176c7b283577b04b45b3861184a0d79d3ff76",
+      "inputHash": "49bd09772682fe1263cc4b5f8ffcd7e4096c087515273f5e8edb3c6164688373",
+      "outputHash": "0c67eb008dfa78194a6642d0dca09427425ef6fc5da5c7516ff4d58782d9bea4"
+    },
+    {
+      "tool": "theandril-native-normalize",
+      "version": "1",
+      "profile": "nearest-alpha128",
+      "settingsHash": "5fe3aeb340ad0f40a33aecd8e411385c85a37e82596d3ea2e0dfb56646a00d2f",
+      "inputHash": "cb8c7ed2143bcb7ca957612f987f714e169fcea062193440492da8534b744330",
+      "outputHash": "acb7a1117145fe1b184988f29fcf3d2e687e10b5c9e04e2e2b0b2d8db5a07607"
+    },
+    {
+      "tool": "aseprite",
+      "version": "Aseprite 1.3.18.6-x64",
+      "profile": "aseprite-unit-64",
+      "settingsHash": "1f8e7d4996d6e96bc6a8980090cabade2738d9174ab5f6b46cc5eb2c7a8b8144",
+      "inputHash": "2647378982a934fab637e8de67a6795204e97a55c3f500e440f317858078a303",
+      "outputHash": "258d55f88a0b84096ec0dd32978ac2e5dd228326f663f68cdacb774c8150121b"
+    },
+    {
+      "tool": "aseprite",
+      "version": "Aseprite 1.3.18.6-x64",
+      "profile": "aseprite-unit-64",
+      "settingsHash": "0446919e012517df12b483913ac1629827ab6fb67d51fdc580cf7aef5dc25e26",
+      "inputHash": "0ca21f2e9ee73b21c4d34e493f03f72a770c26d345fd4e1d49d147ff2734e917",
+      "outputHash": "7646280d8d069fca49e4f47d00d0e755fc5eedea4125260775ce347e6ce62180"
+    }
+  ],
+  "validation": {
+    "score": 100,
+    "passed": true,
+    "reportPath": "assets/art/reports/landmark.drowned_causeway.rejected.json"
+  },
+  "review": {
+    "reviewer": "Codex art review",
+    "reviewedAt": "2026-12-04T04:08:25.287Z",
+    "notes": "The far segments dwindle into a string of dots. At native map size the stone paving disappears against the ground; broaden slabs and break the road in the middle.\nReviewed candidate 0c6893627d01f3e0be0130354788cd8ebd32e054ea8e730385fa05c562dd961a; byte-identical frames and evidence retained in the rejected source directory.",
+    "evidencePaths": [
+      "assets/art/reviews/81dce42b07a27fe5638e8f7898c573c2f2bd0e1604b0a91714b3bcd9b03fc032.png"
+    ],
+    "inputHash": "991af6ea2eb53ccb59cbc6199b624f12a1c5afe4d2a16ebacac69ccb7a1562c1"
+  },
+  "constraints": {
+    "transparentPadding": 2,
+    "maxColors": 64,
+    "binaryAlpha": true,
+    "logicalPixelSize": 1,
+    "maxPivotDrift": 0,
+    "maxBoundingBoxDrift": 0,
+    "requireMotion": false,
+    "terrain": "none"
+  }
+}

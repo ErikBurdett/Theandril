@@ -21,3 +21,39 @@
 .progression-dialog .progression-choice[data-state=excluded]{border-style:dashed;border-color:#a37e69}
 .progression-dialog .policy-exclusion{color:#d8b09a;font-weight:500}
 @media(max-width:700px){.progression-dialog .research-lanes{grid-template-columns:minmax(0,1fr);gap:25px}.progression-dialog .research-node{padding:16px}.progression-dialog .research-node h4{font-size:calc(23px * var(--text-scale,1))}.progression-dialog .research-branch-links button{flex:1 1 130px}.progression-dialog .progression-tabs button{min-height:44px}}
+.public-project:focus-visible { outline: 2px solid #c9af73; outline-offset: -2px; }
+.peace-offer:focus-visible { outline: 2px solid #c9af73; outline-offset: -2px; }
+.client-oaths > h4 { margin: 12px 0 4px; color: #dfcea2; font: normal calc(18px * var(--text-scale,1))/1.3 Georgia,serif; }
+.client-oaths > p, .client-oaths .client-oath-row > p { font-size: calc(13px * var(--text-scale,1)); line-height: 1.5; color: var(--hearth-text); }
+.client-oaths .client-oath-row[data-expiring] { border-inline-start: 3px solid #b89357; }
+.client-oath-row header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 3px 12px; }
+.client-oath-row header strong { color: #e5d4a7; font: normal calc(16px * var(--text-scale,1))/1.35 Georgia,serif; }
+.client-oath-row header span { color: #d3be89; font-size: calc(12px * var(--text-scale,1)); }
+.client-oath-row > button { min-height: 44px; }
+.oath-support p { margin: 8px 0; font-size: calc(12px * var(--text-scale,1)); line-height: 1.55; color: #d7c59b; }
+.oath-support > button { min-height: 44px; margin-bottom: 6px; }
+.faction-encounter .hearth-report { color: var(--hearth-text); font-size: calc(13px * var(--text-scale,1)); line-height: 1.5; margin: 6px 0; }
+.faction-encounter .peace-builder .hearth-report { border-inline-start: 2px solid var(--hearth-brass); padding-inline-start: 10px; margin-bottom: 12px; }
+.faction-encounter .declaration-note, .faction-encounter .declaration-consequences { margin: 6px 0; color: var(--hearth-text); font-size: calc(13px * var(--text-scale,1)); line-height: 1.5; }
+.declaration-consequences { padding-inline-start: 20px; }
+.declaration-review { margin: 8px 0; padding: 10px 12px; border-inline-start: 3px solid var(--hearth-brass); background: var(--hearth-leather); }
+.declaration-review h4 { margin: 0; color: #dfcea2; font: normal calc(18px * var(--text-scale,1))/1.35 Georgia,serif; }
+.declaration-review h4:focus-visible { outline: 2px solid #c9af73; outline-offset: 2px; }
+.faction-encounter .declaration-review button { min-height: 44px; font-size: calc(12px * var(--text-scale,1)); white-space: normal; }
+.faction-encounter[id]:focus-visible { outline: 2px solid var(--hearth-brass); outline-offset: 2px; }
+.patronage-builder .field-help, .faction-encounter .patronage-builder button { font-size: calc(12px * var(--text-scale,1)); }
+@media (min-width: 700px) {
+  .patronage-builder { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 14px; }
+  .patronage-builder > :not(label) { grid-column: 1 / -1; }
+}
+.public-project .client-pledge { margin-top: 14px; padding-top: 12px; border-top: 1px solid #766447; }
+.client-pledge h4 { color: #dfcea2; font: normal calc(18px * var(--text-scale,1))/1.3 Georgia,serif; }
+.public-project .client-pledge p { font-size: calc(12px * var(--text-scale,1)); color: #ccc5aa; }
+.client-pledge > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.public-project .client-pledge button { min-height: 44px; max-width: 100%; margin: 0; font-size: calc(12px * var(--text-scale,1)); overflow-wrap: anywhere; }
+.rival-oaths { margin-top: 16px; padding: 12px 14px; border-inline-start: 3px solid var(--hearth-brass); background: var(--hearth-leather); }
+.rival-oaths h4 { margin: 0; color: #dfcea2; font: normal calc(18px * var(--text-scale,1))/1.3 Georgia,serif; }
+.rival-oaths ul { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+.rival-oaths li { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.rival-oaths li span { color: #d3be89; font-variant-numeric: tabular-nums; }
+.rival-oaths li button { min-height: 44px; overflow-wrap: anywhere; }

@@ -1,14 +1,18 @@
 # Theandril art implementation status
 
-Updated: 2026-09-08. A real end-to-end **foundation** runs from original generation through native processing, individual visual review, deterministic atlas publication and live gameplay. This is not full visual-production or game 1.0 signoff.
+Updated December 3, 2026. A real end-to-end **foundation** runs from original generation through native processing, individual visual review, deterministic atlas publication and live gameplay. This is not full visual-production or game 1.0 signoff.
 
-## Published result
+## Local runtime catalogue
 
-545 individually reviewed assets / 1,427 frames / five atlas pages. The world uses a 2048² foundation and 512² map-works page. Battle effects use a deferred 1024² page; eight foot roles and five mounted/hull roles use two additional deferred 2048² pages. The new battle family supplies 832 actual rendered frames / 130 directional clips across 13 shared original role rigs. Sixteen new original deposits/extraction works cover the eight canonical resources. The preceding ten improvement/civic originals and six battlefield clips remain published. Twenty-four cultures retain 432 qualified faction assets, including 72 static naval hulls; those strategic culture assets are not newly animated. Generic guard/scout/caravan idle clips, the Ashen scout pilot and 24 biome variants remain intact. [Exact coverage](ASSET_CATALOG.md), [faction coverage](FACTION_ASSET_CATALOG.md), [visual bible](THEANDRIL_ART_BIBLE.md).
+547 individually reviewed assets / 1,429 frames / five atlas pages. The world uses a 2048² foundation and 512² map-works page. Battle effects use a deferred 1024² page; eight foot roles and five mounted/hull roles use two additional deferred 2048² pages. The new battle family supplies 832 actual rendered frames / 130 directional clips across 13 shared original role rigs. Sixteen new original deposits/extraction works cover the eight canonical resources. The preceding ten improvement/civic originals and six battlefield clips remain published. Twenty-four cultures retain 432 qualified faction assets, including 72 static naval hulls; those strategic culture assets are not newly animated. Generic guard/scout/caravan idle clips, the Ashen scout pilot and 24 biome variants remain intact. [Exact coverage](ASSET_CATALOG.md), [faction coverage](FACTION_ASSET_CATALOG.md), [visual bible](THEANDRIL_ART_BIBLE.md).
 
-The foundation PNG remains 2,628,301 bytes, SHA-256 `e32c73be1b8789f8c554eea7c6b7204d40fae20e3347be36ccbd76de8a9740de`; all five published PNGs total 4,150,190 bytes. Reversed-input reconstruction remains byte-identical, including every native frame. The two map pages decode to 17,825,792 bytes (17 MiB); first battle adds 36 MiB (53 MiB total atlas residency). Native DOM icons can separately decode another page. This is not total presentation memory. Earlier static pack sources, approvals, briefs, editable exports and exact reviews remain retained.
+The foundation PNG remains 2,628,301 bytes, SHA-256 `e32c73be1b8789f8c554eea7c6b7204d40fae20e3347be36ccbd76de8a9740de`; all five local runtime PNGs total 4,156,897 bytes. Reversed-input reconstruction remains byte-identical, including every native frame. The two map pages decode to 17,825,792 bytes (17 MiB); first battle adds 36 MiB (53 MiB total atlas residency). Native DOM icons can separately decode another page. This is not total presentation memory. Earlier static pack sources, approvals, briefs, editable exports and exact reviews remain retained.
 
-## Individual battle rigs and resource works — current slice
+## Witness Stair and Drowned Causeway
+
+The local map atlas carries these two original landmark silhouettes. The Stair’s banded treads rise to an inscribed standing stone. Two broad salt-worn sections of paving, separated by green water, mark the Causeway. The first narrow Causeway sprite failed its native-size review and remains in the rejected archive. Both final sprites fit the existing map-works page. The incorporated page grew by 6,707 PNG bytes and the atlas residency stays at 17 MiB on the strategic map. [Artwork and evidence](reviews/LANDMARKS.md)
+
+## Individual battle rigs and resource works
 
 The [shared battle production and review](reviews/BATTLE_UNIT_ANIMATION.md)
 retains original editable Blender rigs, all five Actions, actual raw/native

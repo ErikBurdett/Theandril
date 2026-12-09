@@ -1,0 +1,51 @@
+
+Running 6 tests using 1 worker
+
+(node:20) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [gameplay] › tests/gameplay/unification-oaths.spec.ts:47:3 › a client can find its pledged seat and withdraw its decisive oath at 1440px (5.6s)
+  ✘  2 [gameplay] › tests/gameplay/unification-oaths.spec.ts:47:3 › a client can find its pledged seat and withdraw its decisive oath at 390px (7.5s)
+(node:257) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 [gameplay] › tests/gameplay/unification-oaths.spec.ts:112:1 › keeping that same oath lets the rival win at the round’s close (9.5s)
+  ✓  4 [gameplay] › tests/gameplay/unification-oaths.spec.ts:129:3 › Accept an oath before a public bid and see whose hearths back it (7.1s)
+  ✓  5 [gameplay] › tests/gameplay/unification-oaths.spec.ts:129:3 › Refuse an oath before a public bid and see whose hearths back it (2.2s)
+  ✓  6 [gameplay] › tests/gameplay/unification-oaths.spec.ts:161:1 › an incoming oath links to an existing public bid before consent (1.9s)
+
+
+  1) [gameplay] › tests/gameplay/unification-oaths.spec.ts:47:3 › a client can find its pledged seat and withdraw its decisive oath at 390px 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "63ad1f97"
+    Received: ""
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      91 |     await page.reload();
+      92 |     await page.getByRole('button', { name: 'Load campaign', exact: true }).click();
+    > 93 |     await expect.poll(() => page.evaluate(() => window.__THEANDRIL__!.getStateHash())).toBe(savedHash);
+         |                                                                                        ^
+      94 |     await openRealmAffairs(page);
+      95 |     await expect(bid).toContainText('active · 4/5 turns held');
+      96 |     await expect(pledge).toHaveCount(0);
+        at /home/telephoneheater/Work/Theandril/tests/gameplay/unification-oaths.spec.ts:93:88
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/theandril-unification-oaths-complete/unification-oaths-a-client-fd39b--its-decisive-oath-at-390px-gameplay/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../tmp/theandril-unification-oaths-complete/unification-oaths-a-client-fd39b--its-decisive-oath-at-390px-gameplay/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/theandril-unification-oaths-complete/unification-oaths-a-client-fd39b--its-decisive-oath-at-390px-gameplay/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/theandril-unification-oaths-complete/unification-oaths-a-client-fd39b--its-decisive-oath-at-390px-gameplay/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [gameplay] › tests/gameplay/unification-oaths.spec.ts:47:3 › a client can find its pledged seat and withdraw its decisive oath at 390px 
+  5 passed (37.2s)

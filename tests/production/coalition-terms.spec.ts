@@ -1,0 +1,57 @@
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { expect, test } from '@playwright/test';
+import { deserializeCampaign, importSave } from '@theandril/persistence';
+import { closeManagement, openRealmAffairs } from '../gameplay/ui-navigation';
+
+test('accept an AI-planned forty-turn oath and load the signed terms in the built game', async ({ page }, info) => {
+  const path = fileURLToPath(new URL('../../docs/development/2026-12-03-coalition-terms/coalition-campaign.theandril', import.meta.url));
+  const { game } = deserializeCampaign(await importSave(await readFile(path)));
+  const client = game.factions.find(faction => faction.id === game.turnOwnerId)!;
+  const offer = game.diplomacy.clientOffers.find(item => item.clientId === client.id && item.terms.termTurns === 40);
+  if (!offer) throw new Error('The campaign position must contain the player’s incoming forty-turn offer.');
+  const patron = game.factions.find(faction => faction.id === offer.patronId)!.name;
+  const { giftCoin, tributeCoin, termTurns } = offer.terms;
+  const payments = termTurns - 1;
+  const total = payments * tributeCoin;
+  const acceptedTreasury = client.treasury + giftCoin;
+
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('./');
+  expect(await page.evaluate(() => typeof window.__THEANDRIL__)).toBe('undefined');
+  await page.getByLabel('Import save file').setInputFiles(path);
+  await expect(page.getByTestId('turn-counter')).toHaveText(`Turn ${game.turn}`);
+  const hud = page.getByTestId('next-action-causes');
+  await hud.locator(':scope > summary').click();
+  await hud.getByRole('button', { name: `Review patronage offer from ${patron}`, exact: true }).click();
+  const affairs = page.getByRole('dialog', { name: 'Realm affairs', exact: true });
+  const treaty = affairs.getByRole('article', { name: `Patronage offer from ${patron}`, exact: true });
+  await expect(treaty).toBeFocused();
+  await expect(treaty).toContainText(`They offer ${giftCoin} coin now for a ${termTurns}-turn oath.`);
+  await expect(treaty).toContainText(`${payments} payments of ${tributeCoin} coin before expiry, ${total} coin in all.`);
+  await expect(treaty).toContainText(`your realm would pay ${total - giftCoin} coin if all tribute is paid`);
+  await expect(treaty).toContainText(`Expires on turn ${offer.expiresTurn}.`);
+  await treaty.evaluate(element => element.scrollIntoView({ block: 'center' }));
+  await page.screenshot({ path: info.outputPath('campaign-patronage-offer.png') });
+  await treaty.getByRole('button', { name: `Accept patronage offer ${offer.id}`, exact: true }).click();
+  const oath = affairs.getByRole('article', { name: `Your oath to ${patron}`, exact: true });
+  const terms = `Your realm answers to ${patron} until turn ${game.turn + termTurns}, paying ${tributeCoin} coin each turn.`;
+  await expect(treaty).toHaveCount(0);
+  await expect(oath).toContainText(terms);
+  await closeManagement(page);
+  await expect(page.getByRole('banner')).toContainText(`${acceptedTreasury} coin`);
+
+  const menu = page.getByTestId('campaign-menu');
+  await menu.locator(':scope > summary').click();
+  await menu.getByRole('button', { name: 'Save campaign', exact: true }).click();
+  await expect(page.getByTestId('feedback')).toContainText('Campaign saved.');
+  await page.reload();
+  await page.getByRole('button', { name: 'Load campaign', exact: true }).click();
+  await expect(page.getByTestId('feedback')).toContainText('Campaign restored.');
+  await expect(page.getByTestId('turn-counter')).toHaveText(`Turn ${game.turn}`);
+  await expect(page.getByRole('banner')).toContainText(`${acceptedTreasury} coin`);
+  await openRealmAffairs(page);
+  await expect(treaty).toHaveCount(0);
+  await expect(oath).toContainText(terms);
+  await expect(oath.getByRole('button', { name: `Renounce ${patron}`, exact: true })).toBeEnabled();
+});

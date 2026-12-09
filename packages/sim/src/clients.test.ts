@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { applyCommand, applyCommandForVersion, createGame, deserializeGame, getObservation, serializeGame, serializeGameForVersion, stateHash, type GameCommand, type GameState } from './index';
 import { recordWar } from './diplomacy';
 import { cityStateTradeFor } from '@theandril/content';
-import { advanceClients } from './clients';
+import { advanceClients, clientTributeSchedule } from './clients';
 import { withRules } from './rules';
 import { refreshAuthoredSight } from '../../test-fixtures/src/authored-land';
 import { unificationCampaign } from '../../test-fixtures/src/victory-fixture';
@@ -27,6 +27,94 @@ const bond = (state: GameState, clientId: string) => state.diplomacy.clients.fin
 const offerId = (state: GameState) => state.diplomacy.clientOffers[0]!.id;
 
 describe('patronage between realms (rules 22)', () => {
+  it('names each refused offer only in its two participants’ journals and keeps the raw notices intact', () => {
+    const state = scene();
+    const [patron, client, otherPatron, neutral] = state.factions;
+    const decline = (from: typeof patron) => {
+      issue(state, { type: 'proposeClient', factionId: from!.id, targetFactionId: client!.id, terms });
+      return issue(state, { type: 'respondClient', factionId: client!.id, offerId: offerId(state), accept: false }).events;
+    };
+    const first = decline(patron), second = decline(otherPatron);
+    const hash = stateHash(state);
+    const refusals = (id: string, game = state) => getObservation(game, id, { journalMessages: true }).events.filter(event => event.type === 'client_refused');
+    const firstText = `${client!.name} declined patronage from ${patron!.name}.`;
+    const secondText = `${client!.name} declined patronage from ${otherPatron!.name}.`;
+    expect(refusals(client!.id).map(event => event.journalMessage)).toEqual([firstText, secondText]);
+    expect(refusals(patron!.id)).toEqual([{ ...first[0], journalMessage: firstText }]);
+    expect(refusals(otherPatron!.id)).toEqual([{ ...second[0], journalMessage: secondText }]);
+    expect(refusals(neutral!.id)).toEqual([]);
+    expect(getObservation(state, client!.id).events.filter(event => event.type === 'client_refused')).toEqual([first[1], second[1]]);
+    expect(state.events.filter(event => event.type === 'client_refused')).toEqual([...first, ...second]);
+    expect(refusals(client!.id, deserializeGame(serializeGame(state)))).toEqual(refusals(client!.id));
+    expect(stateHash(state)).toBe(hash);
+    // The bounded journal may start with the second recipient's copy of a pair.
+    state.events.splice(0, state.events.findIndex(event => event.message === first[1]!.message && event.factionId === client!.id));
+    expect(refusals(client!.id)).toEqual([first[1], { ...second[1], journalMessage: secondText }]);
+  });
+
+  it('quotes an encountered city’s patronage good without locating distant oath partners', () => {
+    const state = createGame({ seed: 1, size: 'standard', factionCount: 2, cityStateCount: 2 });
+    const patron = state.factions[0]!, city = state.factions.find(faction => faction.id === 'citystate.fenlock')!;
+    const before = getObservation(state, patron.id);
+    expect(before.factions).toHaveLength(1);
+    expect(before.factions[0]).not.toHaveProperty('patronageGood');
+    issue(state, { type: 'proposeClient', factionId: patron.id, targetFactionId: city.id, terms });
+    const distant = getObservation(state, patron.id);
+    expect(distant.diplomacy.patronageCounterparts).toEqual([{ id: city.id, definitionId: city.definitionId, name: city.name, color: city.color }]);
+    expect(distant.factions).toEqual(before.factions);
+    expect(distant.cells).toEqual(before.cells);
+    expect(distant.armies).toEqual(before.armies);
+    expect(distant.settlements).toEqual(before.settlements);
+
+    const scout = Object.values(state.armies).find(army => army.factionId === patron.id)!;
+    scout.cell = Object.values(state.armies).find(army => army.factionId === city.id)!.cell;
+    refreshAuthoredSight(state);
+    const hash = stateHash(state);
+    const contact = getObservation(state, patron.id);
+    expect(contact.factions.find(faction => faction.id === city.id)?.patronageGood).toEqual({ resourceId: 'resource.grain', name: 'Hearthgrain', amount: 2 });
+    expect(contact.diplomacy.patronageCounterparts).toEqual(distant.diplomacy.patronageCounterparts);
+    expect(stateHash(state)).toBe(hash);
+  });
+
+  it('quotes first-roster goods beginning with rules 60', () => {
+    const state = scene(), city = state.factions.find(faction => faction.id.startsWith('citystate.'))!;
+    const observed = () => getObservation(state, city.id).factions.find(faction => faction.id === city.id)!;
+    withRules(state, 59, () => expect(observed()).not.toHaveProperty('patronageGood'));
+    const trade = cityStateTradeFor(city.id, 60)!;
+    withRules(state, 60, () => expect(observed().patronageGood).toEqual({ resourceId: trade.resourceId, name: expect.any(String), amount: trade.amount }));
+  });
+
+  it('identifies remote oath partners only to the parties and only while their offer or bond exists', () => {
+    const state = createGame({ size: 'standard', seed: 74, factionCount: 12, cityStateCount: 0 });
+    const patron = state.factions[0]!, client = state.factions[1]!, observer = state.factions[2]!;
+    const identity = (faction: typeof patron) => ({ id: faction.id, definitionId: faction.definitionId, name: faction.name, color: faction.color });
+    const before = getObservation(state, client.id);
+    expect(before.factions.map(faction => faction.id)).not.toContain(patron.id);
+    expect(before.diplomacy).not.toHaveProperty('patronageCounterparts');
+    const propose = () => issue(state, { type: 'proposeClient', factionId: patron.id, targetFactionId: client.id, terms });
+    const respond = (accept: boolean) => issue(state, { type: 'respondClient', factionId: client.id, offerId: offerId(state), accept });
+    propose();
+    const invited = getObservation(state, client.id);
+    expect(invited.diplomacy.patronageCounterparts).toEqual([identity(patron)]);
+    expect(getObservation(state, patron.id).diplomacy.patronageCounterparts).toEqual([identity(client)]);
+    expect(getObservation(state, observer.id).diplomacy).not.toHaveProperty('patronageCounterparts');
+    expect(invited.factions).toEqual(before.factions);
+    expect(invited.armies).toEqual(before.armies);
+    expect(invited.settlements).toEqual(before.settlements);
+    respond(false);
+    expect(getObservation(state, client.id).diplomacy).not.toHaveProperty('patronageCounterparts');
+    propose();
+    respond(true);
+    const sworn = getObservation(state, client.id);
+    expect(sworn.diplomacy.patronageCounterparts).toEqual([identity(patron)]);
+    expect(sworn.factions).toEqual(before.factions);
+    expect(getObservation(state, observer.id).diplomacy).not.toHaveProperty('patronageCounterparts');
+    withRules(state, 21, () => expect(getObservation(state, client.id).diplomacy).not.toHaveProperty('patronageCounterparts'));
+    issue(state, { type: 'renounceClient', factionId: client.id });
+    expect(getObservation(state, client.id).diplomacy).not.toHaveProperty('patronageCounterparts');
+    expect(getObservation(state, patron.id).diplomacy).not.toHaveProperty('patronageCounterparts');
+  });
+
   it('pays a subsidy on acceptance, takes tribute each turn and ends when the term runs out', () => {
     const state = scene(), patron = state.factions[0]!, client = state.factions[2]!;
     issue(state, { type: 'proposeClient', factionId: patron.id, targetFactionId: client.id, terms });
@@ -47,8 +135,28 @@ describe('patronage between realms (rules 22)', () => {
     }
     expect(stateHash(resumed)).toBe(stateHash(state));
     expect(bond(state, client.id)).toBeUndefined();
-    // The subsidy went out once and twelve turns of tribute came back, so the patron ends ahead.
+    // The term expires on entry to its twelfth turn, after eleven charges.
     expect(state.factions[0]!.treasury).toBeGreaterThan(state.factions[2]!.treasury);
+  });
+
+  it.each([10, 20, 40, 60])('quotes the exact remaining coin transfers in a %i-turn funded oath', termTurns => {
+    const state = scene(), patron = state.factions[0]!, client = state.factions[2]!;
+    patron.treasury = client.treasury = 10000;
+    issue(state, { type: 'proposeClient', factionId: patron.id, targetFactionId: client.id, terms: { ...terms, termTurns } });
+    issue(state, { type: 'respondClient', factionId: client.id, offerId: offerId(state), accept: true });
+    // The released twin has the identical subsidy, upkeep and generated economy.
+    const released = deserializeGame(serializeGame(state));
+    issue(released, { type: 'releaseClient', factionId: patron.id, clientId: client.id });
+    const expiry = bond(state, client.id)!.expiresTurn;
+    const quote = clientTributeSchedule(state.turn, expiry, terms.tributeCoin);
+    expect(quote).toEqual({ payments: termTurns - 1, totalCoin: (termTurns - 1) * terms.tributeCoin });
+    for (let round = 1; round <= termTurns; round++) {
+      for (const game of [state, released]) issue(game, { type: 'endTurn', factionId: game.turnOwnerId });
+      const paid = patron.treasury - released.factions[0]!.treasury;
+      expect(paid).toBe(released.factions[2]!.treasury - client.treasury);
+      expect(paid + clientTributeSchedule(state.turn, expiry, terms.tributeCoin).totalCoin).toBe(quote.totalCoin);
+    }
+    expect(bond(state, client.id)).toBeUndefined();
   });
 
   it('refuses patronage that would chain, duplicate or cross a war', () => {

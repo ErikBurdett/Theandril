@@ -1,0 +1,53 @@
+
+ RUN  v4.1.11 /home/telephoneheater/Work/Theandril
+
+ ❯ |unit| packages/sim/src/territory.test.ts (13 tests | 2 failed | 11 skipped) 71ms
+     × counts distant hearths from witnessed claims through fog and save, until the claims are revisited 53ms
+     × withholds a disputed hearth from both banners until its conflicting border reports agree 17ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| packages/sim/src/territory.test.ts > territory, worked land and persistent cultivation > counts distant hearths from witnessed claims through fog and save, until the claims are revisited
+AssertionError: expected undefined to be 1 // Object.is equality
+
+- Expected:
+1
+
++ Received:
+undefined
+
+ ❯ packages/sim/src/territory.test.ts:42:46
+     40|     }
+     41|     const hash = stateHash(state);
+     42|     expect(report(state)?.rememberedHearths).toBe(1);
+       |                                              ^
+     43|     expect(getObservation(state, rival).settlements.some(item => item.…
+     44|     expect(stateHash(state)).toBe(hash);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |unit| packages/sim/src/territory.test.ts > territory, worked land and persistent cultivation > withholds a disputed hearth from both banners until its conflicting border reports agree
+AssertionError: expected undefined to be 1 // Object.is equality
+
+- Expected:
+1
+
++ Received:
+undefined
+
+ ❯ packages/sim/src/territory.test.ts:72:105
+     70|     expect(disputed.factions.every(realm => realm.rememberedHearths ==…
+     71|     updateSight(state, rival, first!, 0, 1);
+     72|     expect(getObservation(state, rival).factions.find(realm => realm.i…
+       |                                                                                                         ^
+     73|   });
+     74|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 11 skipped (13)
+   Start at  02:42:00
+   Duration  890ms (transform 561ms, setup 0ms, import 747ms, tests 71ms, environment 0ms)
+

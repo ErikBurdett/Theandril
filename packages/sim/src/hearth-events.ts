@@ -28,7 +28,7 @@ export const hearthEventStateSchema = z.object({
 export type PendingHearthEvent = z.infer<typeof pendingHearthEventSchema>;
 export type HearthEventState = z.infer<typeof hearthEventStateSchema>;
 export interface ObservedHearthEventChoice { id: string; label: string; description: string; effects: HearthEventEffects; summary: string; blocker: string | null; followUp?: { templateId: string; name: string; afterTurns: number } }
-export interface ObservedHearthEvent { id: string; settlementId: string; settlementName: string; cell: number; name: string; text: string; turn: number; expiresTurn: number; followsFrom?: string; choices: ObservedHearthEventChoice[] }
+export interface ObservedHearthEvent { id: string; settlementId: string; settlementName: string; cell: number; name: string; text: string; turn: number; expiresTurn: number; defaultChoiceLabel: string; followsFrom?: string; choices: ObservedHearthEventChoice[] }
 export const hearthEventCommandSchemas = [
   z.object({ type: z.literal('resolveHearthEvent'), factionId: id, eventId: id, choiceId: z.string().min(1).max(100) }).strict(),
 ] as const;
@@ -137,6 +137,16 @@ function applyEffects(state: GameState, pending: PendingHearthEvent, effects: He
   }
 }
 const remove = (state: GameState, eventId: string): void => { state.hearthEvents.pending = state.hearthEvents.pending.filter(item => item.id !== eventId); };
+/** An offered decision or its scheduled follow-up belongs to the realm that held its host. */
+export function lapseLostHearthEvent(state: GameState, settlementId: string, previousOwnerId: string, events: DomainEvent[]): void {
+  const pending = state.hearthEvents.pending.find(item => item.settlementId === settlementId && item.factionId === previousOwnerId);
+  if (!pending) return;
+  remove(state, pending.id);
+  const site = state.settlements[settlementId] ?? state.ruins[settlementId];
+  const name = pending.turn <= state.turn ? templateOf(state, pending.templateId)?.name : undefined;
+  events.push({ turn: state.turn, factionId: previousOwnerId, type: 'hearth_event_lapsed', cell: site?.cell,
+    message: `${name ?? 'The pending decision'} passed when its hearth left your realm.` });
+}
 const noteTurn = (state: GameState, factionId: string): void => {
   state.hearthEvents.recent = [...state.hearthEvents.recent.filter(item => item.factionId !== factionId), { factionId, turn: state.turn }].sort(byFaction);
 };
@@ -172,6 +182,11 @@ export function offerCrisisEvents(state: GameState, crisisId: string, crisisName
   });
 }
 
+function defaultHearthAnswer(state: GameState, factionId: string, template: HearthEventDefinition) {
+  return template.choices.find(choice => hearthEventChoiceBlocker(state, factionId, choice.effects) === null)
+    ?? template.choices[template.choices.length - 1]!;
+}
+
 /** Lapsed events take their first choice; then each realm without an event may be offered one. Bounded by realms and their hearths, never by tiles. */
 export function advanceHearthEvents(state: GameState, events: DomainEvent[]): void {
   if (rulesVersion(state) < 46 || state.victory) return;
@@ -189,7 +204,7 @@ export function advanceHearthEvents(state: GameState, events: DomainEvent[]): vo
       continue;
     }
     // The first answer the realm can afford; the last if it can afford none, which costs nothing it has.
-    const choice = template.choices.find(item => hearthEventChoiceBlocker(state, pending.factionId, item.effects) === null) ?? template.choices[template.choices.length - 1]!;
+    const choice = defaultHearthAnswer(state, pending.factionId, template);
     const follows = settle(state, pending, template, choice);
     events.push({ turn: state.turn, factionId: pending.factionId, type: 'hearth_event_lapsed', cell: town.cell, message: `${template.name} at ${town.name} went unanswered, so ${choice.label.toLowerCase()} was taken: ${describeHearthEventEffects(choice.effects)}.${follows}` });
   }
@@ -246,9 +261,9 @@ export function observeHearthEvents(state: GameState, factionId: string): Observ
   if (rulesVersion(state) < 46) return [];
   return state.hearthEvents.pending.filter(item => item.factionId === factionId && item.turn <= state.turn).flatMap(pending => {
     const template = templateOf(state, pending.templateId), town = state.settlements[pending.settlementId];
-    if (!template || !town) return [];
+    if (!template || !town || (rulesVersion(state) >= 83 && town.factionId !== factionId)) return [];
     const followsFrom = pending.chainedFrom ? templateOf(state, pending.chainedFrom)?.name : undefined;
-    return [{ id: pending.id, settlementId: town.id, settlementName: town.name, cell: town.cell, name: template.name, text: storyText(template, town.name), turn: pending.turn, expiresTurn: pending.expiresTurn, ...(followsFrom ? { followsFrom } : {}),
+    return [{ id: pending.id, settlementId: town.id, settlementName: town.name, cell: town.cell, name: template.name, text: storyText(template, town.name), turn: pending.turn, expiresTurn: pending.expiresTurn, defaultChoiceLabel: defaultHearthAnswer(state, factionId, template).label, ...(followsFrom ? { followsFrom } : {}),
       choices: template.choices.map(choice => {
         const next = choice.followUp ? templateOf(state, choice.followUp.templateId) : undefined;
         return { id: choice.id, label: choice.label, description: choice.description, effects: choice.effects, summary: describeHearthEventEffects(choice.effects), blocker: hearthEventChoiceBlocker(state, factionId, choice.effects),

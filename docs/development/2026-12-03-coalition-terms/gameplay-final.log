@@ -1,0 +1,30 @@
+
+Running 21 tests using 1 worker
+
+(node:20) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [gameplay] › tests/gameplay/chronicles.spec.ts:116:1 › a human researches, adopts distinct policies, starts a public project and reads an honestly partial imported history (6.7s)
+  ✓   2 [gameplay] › tests/gameplay/coalition-terms.spec.ts:48:3 › a patron reviews expiring oaths and releases one client at 1440px (4.8s)
+  ✓   3 [gameplay] › tests/gameplay/coalition-terms.spec.ts:48:3 › a patron reviews expiring oaths and releases one client at 390px (3.2s)
+  ✓   4 [gameplay] › tests/gameplay/coalition-terms.spec.ts:100:1 › the three-turn expiry warning opens on time (2.0s)
+  ✓   5 [gameplay] › tests/gameplay/coalition-terms.spec.ts:111:1 › watch can inspect an oath without being prompted to release it (1.9s)
+  ✓   6 [gameplay] › tests/gameplay/diplomacy.spec.ts:15:1 › review a funded peace package, receive AI acceptance, and restore the binding treaty (4.2s)
+  ✓   7 [gameplay] › tests/gameplay/diplomacy.spec.ts:55:1 › a human can accept an incoming proposal and receive its actual payment (1.6s)
+  ✓   8 [gameplay] › tests/gameplay/diplomacy.spec.ts:70:1 › an unfundable incoming offer explains its blocker and remains rejectable (1.5s)
+  ✓   9 [gameplay] › tests/gameplay/diplomacy.spec.ts:87:1 › a realm offers patronage, sees the oath it made and can release it (1.9s)
+  ✓  10 [gameplay] › tests/gameplay/diplomacy.spec.ts:115:1 › a city-state quotes its trade good while the player negotiates an oath (1.7s)
+  ✓  11 [gameplay] › tests/gameplay/diplomacy.spec.ts:137:1 › an accepted oath is visible to both realms, refuses war and survives a save (3.1s)
+  ✓  12 [gameplay] › tests/gameplay/guarantee.spec.ts:16:1 › read the guarantee a patron owes its client in Realm affairs and the journal (2.3s)
+  ✓  13 [gameplay] › tests/gameplay/guarantee.spec.ts:44:1 › read the goods a client city-state sends in Realm affairs (2.2s)
+  ✓  14 [gameplay] › tests/gameplay/unification-oaths.spec.ts:51:3 › a client can find its pledged seat and withdraw its decisive oath at 1440px (4.8s)
+  ✓  15 [gameplay] › tests/gameplay/unification-oaths.spec.ts:51:3 › a client can find its pledged seat and withdraw its decisive oath at 390px (3.6s)
+  ✓  16 [gameplay] › tests/gameplay/unification-oaths.spec.ts:116:1 › keeping that same oath lets the rival win at the round’s close (2.3s)
+  ✓  17 [gameplay] › tests/gameplay/unification-oaths.spec.ts:133:3 › Accept an oath before a public bid and see whose hearths back it (1.8s)
+  ✓  18 [gameplay] › tests/gameplay/unification-oaths.spec.ts:133:3 › Refuse an oath before a public bid and see whose hearths back it (1.7s)
+  ✓  19 [gameplay] › tests/gameplay/unification-oaths.spec.ts:168:1 › an incoming oath links to an existing public bid before consent (1.5s)
+  ✓  20 [gameplay] › tests/gameplay/unification-oaths.spec.ts:183:1 › answer and renounce an oath from a known envoy whose realm is still beyond sight (1.8s)
+(node:1438) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  21 [scale] › tests/gameplay/chronicles.spec.ts:8:1 › AI watch plays a whole generated campaign, survives a save, and binds both complete chronicles at victory @scale (21.9s)
+
+  21 passed (1.3m)

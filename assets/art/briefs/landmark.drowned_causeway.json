@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "landmark.drowned_causeway",
+  "type": "map-object",
+  "status": "BRIEF_READY",
+  "version": 2,
+  "nativeResolution": {
+    "width": 64,
+    "height": 64
+  },
+  "paletteId": "theandril-master-v1",
+  "contentIds": [
+    "landmark.drowned_causeway"
+  ],
+  "prompt": "One isolated Theandril medieval dark-fantasy isometric pixel-art map prop. The Drowned Causeway. It must read crisply when only 34 pixels wide. Seen from high above, from southeast. Compose a broad, compact, low rectangular ruin of tide-washed Roman-sized paving flagstones, approximately three stones WIDE and four stones LONG total, NOT a thin line of stepping stones. The whole old road is rectangular in plan, with a large irregular breach separating a nearer intact section with a jagged end from its further detached end. Near and far sections are equal width, no vanishing point. From lower left foreground to upper right background. One low surviving leaning square-cut curb stone at its shoulder. Broad smooth COOL PALE SALT-GREY top faces, dark navy blue wet cracks, muted olive weed and one tiny dull turquoise ripple in the breach. Keep flagstones large, angular, staggered, make the smooth broad planes fill most of the silhouette. Texture is expressed as clusters. Make a 1.45:1 wide:high silhouette (including the water). Thin cyan wash connected solely to the breach, avoid a solid rectangle/pool or surrounding land. Match restrained weathered original pixel-art strategy props with hard edges, light from top left. Entire object inside image with 15% transparent padding all around. Transparent PNG. No background, floor tile, hex, tower, arch, stair, labels, UI or human figures. Limit opaque palette to about 12 broadly distinct colors. No tiny scattered fragments, thin dotted line, noise, AA, glossy effects or heavy outline.",
+  "frames": [
+    {
+      "id": "landmark.drowned_causeway/idle/se/0",
+      "direction": "se",
+      "state": "idle",
+      "index": 0,
+      "durationMs": 250,
+      "pivot": [
+        32,
+        48
+      ],
+      "sourcePath": "assets/art/source/native/landmark.drowned_causeway/v2/idle-se-0.png"
+    }
+  ],
+  "animation": {
+    "states": {
+      "idle": {
+        "frames": 1,
+        "fps": 4,
+        "loop": false
+      }
+    }
+  },
+  "provenance": {
+    "provider": "codex-imagegen",
+    "model": "not-exposed-by-tool",
+    "promptHash": "cbb363960191effc687d46dfd5e2e3c3834a85e1ac21ff788f4092af4abb2ce0",
+    "sourceRefs": [
+      "assets/art/source/landmarks/landmark.drowned_causeway-v2.png",
+      "assets/art/source/landmarks/revisions.json"
+    ],
+    "licenseNotes": [
+      "Original commissioned for Theandril using the built-in image generator with a text-only brief. Service terms apply."
+    ]
+  },
+  "createdAt": "2026-12-04T04:09:16.992Z",
+  "referenceHashes": [
+    "fe3d5335dd5e8da8c8e9e023b888e5ba2339d0acb34a8a88b63d5f01bb6074f8",
+    "daa65d5c632104c5a92f571940187e0a254f80b49e81c471d77fe07791b88be6"
+  ],
+  "processing": [
+    {
+      "tool": "theandril-landmark-extraction",
+      "version": "1",
+      "profile": "registered-map-prop-64",
+      "settingsHash": "020f9753495e800776f1636e7ebb930b8668c9527a9abfe2fc5d45030313ebc8",
+      "inputHash": "fe3d5335dd5e8da8c8e9e023b888e5ba2339d0acb34a8a88b63d5f01bb6074f8",
+      "outputHash": "d059a7b5d14c806a9ad09d9a1a5ebdd14f0066eddef96ca869ee111aa523a009"
+    }
+  ],
+  "validation": null,
+  "review": null,
+  "constraints": {
+    "transparentPadding": 2,
+    "maxColors": 64,
+    "binaryAlpha": true,
+    "logicalPixelSize": 1,
+    "maxPivotDrift": 0,
+    "maxBoundingBoxDrift": 0,
+    "requireMotion": false,
+    "terrain": "none"
+  }
+}

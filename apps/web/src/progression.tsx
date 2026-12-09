@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { GameCommand, Observation } from '@theandril/sim';
+import { describeProjectStatus, type GameCommand, type Observation } from '@theandril/sim';
 import { ATTUNEMENT_VICTORY, UNIFICATION_VICTORY } from '@theandril/content';
 import { ArcaneResearch, ArcaneSeams } from './magic';
 import { QueriedDevelopmentPanel } from './development-panel';
@@ -63,11 +63,33 @@ export function ResearchTree({ view, blocked, issue }: { view: Observation; bloc
   </section>;
 }
 
-function UnificationStatus({ unification }: { unification: NonNullable<Observation['progression']['unification']> }) {
+type ReviewRealm = (realmId: string) => void;
+
+function RivalOathCalendar({ view, reviewRealm }: { view: Observation; reviewRealm: ReviewRealm }) {
+  if (view.victory || view.diplomacy.clients.some(bond => bond.clientId === view.factionId)) return null;
+  const known = new Map(view.factions.map(realm => [realm.id, realm.name]));
+  const allies = new Set(view.alliances?.pacts.filter(pact => pact.parties.includes(view.factionId)).flatMap(pact => pact.parties));
+  const upcoming = view.diplomacy.clients.filter(bond => bond.patronId !== view.factionId && known.has(bond.clientId)
+    && !view.wars.includes(bond.clientId) && !allies.has(bond.clientId))
+    .sort((a, b) => a.expiresTurn - b.expiresTurn || a.clientId.localeCompare(b.clientId)).slice(0, 3);
+  if (!upcoming.length) return null;
+  return <section className="rival-oaths" aria-label="Rival oaths nearing expiry"><h4>Next rival oaths to expire</h4>
+    <p className="field-help">If a realm is independent when its oath ends, you can approach it about pledging its hearths.</p>
+    <ul>{upcoming.map(bond => <li key={bond.id}><span>Turn {bond.expiresTurn}</span> <button onClick={() => reviewRealm(bond.clientId)} aria-label={`Review ${known.get(bond.clientId)}`}>{known.get(bond.clientId)}</button></li>)}</ul>
+  </section>;
+}
+
+function UnificationStatus({ view, reviewRealm }: { view: Observation; reviewRealm?: ReviewRealm }) {
+  const unification = view.progression.unification;
+  if (!unification) return null;
+  const bid = view.projects.find(project => project.factionId === view.factionId && project.projectId === unification.id && project.status === 'active');
+  const shortfall = unification.required - unification.held;
   return <section className="project-introduction" data-testid="unification-status" aria-label={unification.name}><span className="eyebrow">A second path to victory</span><h3>{unification.name}</h3><p>{unification.description}</p>
-    <p>You hold {unification.held} of {unification.total} hearths{unification.pledged > 0 ? ` (${unification.own} your own and ${unification.pledged} pledged by your clients)` : ''}. More than two thirds, and at least {unification.minimum}, opens a public bid at your capital; hold it for {unification.requiredTurns} turns.</p>
-    {unification.blockers.length > 0 ? <ul>{unification.blockers.map(blocker => <li key={blocker}>{blocker}</li>)}</ul> : <p>Your realm qualifies. A public bid opens at your capital when the round ends.</p>}
-    <p className="field-help">Pledged hearths stand behind a bid only while the oath holds: a client that renounces, lapses or completes its term withdraws them, and a bid that falls below two thirds ends at the round’s close. A bid can be lost to politics as well as to arms.</p>
+    <p>You hold {unification.held} of {unification.total} hearths{unification.pledged > 0 ? ` (${unification.own} your own and ${unification.pledged} pledged by your clients)` : ''}. You need {unification.required} to back a bid{shortfall > 0 ? `, ${shortfall} more than you hold today` : ''}. Hold that support for {unification.requiredTurns} turns.</p>
+    {bid && !view.victory && <p>Your public bid at {bid.settlementName} has held for {bid.progress} of {bid.requiredTurns} turns.</p>}
+    {unification.blockers.length > 0 ? <ul>{unification.blockers.map(blocker => <li key={blocker}>{blocker}</li>)}</ul> : !bid && !view.victory && <p>Your realm qualifies. A public bid opens at your capital when the round ends.</p>}
+    <p className="field-help">{unification.pledged > 0 || unification.clientPledge ? 'A client’s hearths support its patron until the oath ends. ' : ''}If support falls short of the required count, the bid ends by the close of the round.</p>
+    {reviewRealm && <RivalOathCalendar view={view} reviewRealm={reviewRealm}/>}
   </section>;
 }
 
@@ -101,17 +123,38 @@ export function AttunementStatus({ view, attunement, blocked, issue }: { view: O
 const projectName = (projectId: string): string => projectId === UNIFICATION_VICTORY.id ? UNIFICATION_VICTORY.name : projectId === ATTUNEMENT_VICTORY.id ? ATTUNEMENT_VICTORY.name : 'Prosperity';
 const projectTestId = (project: Observation['projects'][number]): string => `${project.projectId === UNIFICATION_VICTORY.id ? 'unification' : project.projectId === ATTUNEMENT_VICTORY.id ? 'attunement' : 'project'}-${project.factionId}`;
 
-export function PublicProjects({ view, locate }: { view: Observation; locate: (cell: number) => void }) {
-  if (!view.projects.length) return null;
-  return <section className="public-projects" data-testid="public-projects" aria-label="Public victory projects"><h3>The race for victory</h3>{view.projects.map(project => <article key={project.id} className="public-project" data-testid={projectTestId(project)}>
-    <strong>{view.factions.find(faction => faction.id === project.factionId)?.name ?? project.factionId} · {projectName(project.projectId)}</strong><span>{project.settlementName} · hex {project.cell}</span>
-    <label>{project.status} · {project.progress}/{project.requiredTurns} {project.projectId === UNIFICATION_VICTORY.id ? 'turns held' : 'active turns'}<progress max={project.requiredTurns} value={project.progress}/></label>
-    {project.statusReason && <p>{project.statusReason}</p>}
-    <button aria-label={`Locate project ${project.settlementName}`} onClick={() => locate(project.cell)}>Locate project</button>
-  </article>)}<p className="field-help">Victory bids are public; the surrounding land stays hidden until explored. Besiege a Prosperity or Attunement host to halt it and conquer it to cancel it; taking a hearth whose borders hold a seam, or wounding the sealing Waykeeper, also halts an Attunement. A Unification bid ends if its capital falls or its realm drops below two thirds of the world's hearths.</p></section>;
+type LocateProject = (cell: number, settlementId?: string) => void;
+export const publicBidFocusId = (bidId: string) => `public-bid-${bidId}`;
+
+function ClientPledge({ view, locate, reviewOath }: { view: Observation; locate: LocateProject; reviewOath?: (patronId: string) => void }) {
+  const pledge = view.progression.unification?.clientPledge;
+  if (!pledge) return null;
+  const patron = view.factions.find(faction => faction.id === pledge.patronId)?.name ?? pledge.patronId;
+  const hearth = view.settlements.find(town => town.id === pledge.settlementId);
+  return <section className="client-pledge" data-testid="client-pledge" aria-label="Your pledge">
+    <h4>Your pledge</h4>
+    <p>{patron} has the support of {pledge.held} hearths and needs {pledge.required}. Your oath pledges {pledge.pledged === 1 ? 'one hearth' : `${pledge.pledged} hearths`}.</p>
+    <p>Withdrawing now would leave {pledge.heldAfterWithdrawal}. {pledge.pivotal
+      ? 'If that count holds, the bid ends by the close of the round.'
+      : pledge.held < pledge.required ? 'The bid is already short of the hearths it needs this round.'
+      : 'Your patron would still have enough hearths to continue the bid.'}</p>
+    <div>{hearth && <button aria-label={`Locate pledged hearth ${hearth.name}`} onClick={() => locate(hearth.cell, hearth.id)}>Locate {hearth.name}</button>}
+      {reviewOath && <button aria-label={`Review oath with ${patron}`} onClick={() => reviewOath(pledge.patronId)}>Review oath with {patron}</button>}</div>
+  </section>;
 }
 
-export function CampaignProgression({ view, busy, issue, locate, close, developmentQuery, stateHash = '', queryEpoch = 0, queryEnabled = true }: { view: Observation; busy: boolean; issue: (command: GameCommand) => void; locate: (cell: number) => void; close: () => void; developmentQuery?: DevelopmentQuery; stateHash?: string; queryEpoch?: number; queryEnabled?: boolean }) {
+export function PublicProjects({ view, locate, reviewOath }: { view: Observation; locate: LocateProject; reviewOath?: (patronId: string) => void }) {
+  if (!view.projects.length) return null;
+  return <section className="public-projects" data-testid="public-projects" aria-label="Public victory projects"><h3>The race for victory</h3>{view.projects.map(project => <article key={project.id} id={publicBidFocusId(project.id)} tabIndex={-1} className="public-project" data-testid={projectTestId(project)}>
+    <strong>{view.factions.find(faction => faction.id === project.factionId)?.name ?? project.factionId} · {projectName(project.projectId)}</strong><span>{project.settlementName} · hex {project.cell}</span>
+    <label>{project.status} · {project.progress}/{project.requiredTurns} {project.projectId === UNIFICATION_VICTORY.id ? 'turns held' : 'active turns'}<progress max={project.requiredTurns} value={project.progress}/></label>
+    {project.statusReason && <p>{describeProjectStatus(project.statusReason)}</p>}
+    <button aria-label={`Locate project ${project.settlementName}`} onClick={() => locate(project.cell)}>Locate project</button>
+    {project.id === view.progression.unification?.clientPledge?.bidId && <ClientPledge view={view} locate={locate} reviewOath={reviewOath}/>}
+  </article>)}<p className="field-help">Victory bids are public; the surrounding land stays hidden until explored. Besiege a Prosperity or Attunement host to halt it and conquer it to cancel it; taking a hearth whose borders hold a seam, or wounding the sealing Waykeeper, also halts an Attunement. Taking the capital ends a Unification bid. The bidding realm must still meet both hearth requirements at the close of the round.</p></section>;
+}
+
+export function CampaignProgression({ view, busy, issue, locate, reviewOath, reviewRealm, close, developmentQuery, stateHash = '', queryEpoch = 0, queryEnabled = true }: { view: Observation; busy: boolean; issue: (command: GameCommand) => void; locate: LocateProject; reviewOath?: (patronId: string) => void; reviewRealm?: ReviewRealm; close: () => void; developmentQuery?: DevelopmentQuery; stateHash?: string; queryEpoch?: number; queryEnabled?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [tab, setTab] = useState<ProgressionTab>('technology');
   const [host, setHost] = useState('');
@@ -152,11 +195,11 @@ export function CampaignProgression({ view, busy, issue, locate, close, developm
           <label>Project settlement<select value={selectedHost} disabled={blocked || !project.eligibleSettlementIds.length} onChange={event => setHost(event.target.value)}>{!project.eligibleSettlementIds.length && <option value="">No eligible settlement</option>}{project.eligibleSettlementIds.map(id => <option value={id} key={id}>{view.settlements.find(town => town.id === id)?.name ?? id}</option>)}</select></label>
           <button className="primary" disabled={blocked || project.blockers.length > 0 || !selectedHost} type="submit">Start {project.name}</button>
         </form>
-        {progression.unification && <UnificationStatus unification={progression.unification}/>}
+        <UnificationStatus view={view} reviewRealm={reviewRealm}/>
         {progression.attunement ? <AttunementStatus view={view} attunement={progression.attunement} blocked={blocked} issue={issue}/>
           : progression.attunementAvailable && <section className="project-introduction" data-testid="attunement-status" aria-label={ATTUNEMENT_VICTORY.name}><span className="eyebrow">A third path to victory</span><h3>{ATTUNEMENT_VICTORY.name}</h3><p>{ATTUNEMENT_VICTORY.description}</p>
             <p className="field-help">Your realm has not yet begun the arcane road. Survey a seam, research Arcane Theory or appoint a Waykeeper, and this section will show exactly what the working still lacks.</p></section>}
-        <PublicProjects view={view} locate={cell => { close(); locate(cell); }}/>
+        <PublicProjects view={view} locate={(cell, settlementId) => { close(); locate(cell, settlementId); }} reviewOath={reviewOath}/>
       </>}
     </section>
   </dialog>;

@@ -215,7 +215,7 @@ test('campaign groups prune a consumed caravan, survive canonical save and expor
   // Generation renames the submit button to "Shaping the world…" while the
   // previous turn-one campaign stays readable. Await the new worker's terminal
   // feedback and enabled gameplay controls, then verify the requested seed.
-  await expect(page.getByTestId('feedback')).toHaveText('◆Your people await a hearth. Select the caravan and found your first settlement.');
+  await expect(page.getByTestId('feedback')).toHaveText('◆Your people await a hearth. Review the land under your caravan or scout another site.');
   await expect(page.getByRole('button', { name: 'End turn', exact: true })).toBeEnabled();
   await expect(page.getByTestId('turn-counter')).toHaveText('Turn 1');
   await expect.poll(async () => (await snapshot(page)).view.seed).toBe(77);

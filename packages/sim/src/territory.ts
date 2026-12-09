@@ -1,8 +1,9 @@
 import { cessionOptions, type CessionOption } from './cession';
+import { lapseLostHearthEvent } from './hearth-events';
 import { landmarkYieldAt } from './landmarks';
 import { z } from 'zod';
 import { BIOME_YIELDS, FACTION_ECOLOGIES, IMPROVEMENTS, NATURAL_FEATURES, TECHNOLOGIES, resourceById, type LandYield } from '@theandril/content';
-import { BIOME_NAMES, hexDistance, naturalFeatures, neighbors } from '@theandril/mapgen';
+import { BIOME_NAMES, FLOW_DIRECTION, directionNeighbor, hexDistance, naturalFeatures, neighbors } from '@theandril/mapgen';
 import type { DomainEvent, GameState, Settlement } from './types';
 import { cellsWithin, claimSightEnabled, indexes, updateSight } from './visibility';
 import { rulesVersion } from './rules';
@@ -407,9 +408,9 @@ function addYield(target: LandYield, source: LandYield): void { for (const key o
 export function landCellYields(state: GameState, town: Settlement, cell: number): LandYieldBreakdown {
   return cellYields(state, town, cell);
 }
-function cellYields(state: GameState, town: Settlement, cell: number, context?: CellReadContext): LandYieldBreakdown {
+function cellYields(state: GameState, town: { id?: string; factionId: string }, cell: number, context?: CellReadContext): LandYieldBreakdown {
   const biome = context?.biome ?? effectiveBiome(state, cell), flags = context?.features ?? naturalFeatures(state.world, cell);
-  const land = state.land.settlements[town.id], improvement = context ? context.town.owner.byId.get(land?.improvements[cell] ?? '') : IMPROVEMENTS.find(item => item.id === land?.improvements[cell]);
+  const land = town.id ? state.land.settlements[town.id] : undefined, improvement = context ? context.town.owner.byId.get(land?.improvements[cell] ?? '') : IMPROVEMENTS.find(item => item.id === land?.improvements[cell]);
   const result: LandYieldBreakdown = { biome: { ...(BIOME_YIELDS[biome] ?? emptyYield()) }, features: emptyYield(), affinity: emptyYield(), improvement: { ...(improvement?.yields ?? emptyYield()) }, featureModifiers: emptyYield(), total: emptyYield() };
   for (const feature of NATURAL_FEATURES) if (flags & feature.feature) addYield(result.features, feature.yields);
   // Rules 51: a landmark on the hex yields with the land to the hearth that works it.
@@ -420,6 +421,28 @@ function cellYields(state: GameState, town: Settlement, cell: number, context?: 
   for (const component of [result.biome, result.features, result.affinity, result.improvement, result.featureModifiers]) addYield(result.total, component);
   for (const key of yieldKeys) result.total[key] = Math.max(0, result.total[key]);
   return result;
+}
+export interface FoundingPlot { cell: number; biome: number; total: LandYield; affinity: LandYield }
+type PlotDirection = Exclude<keyof typeof FLOW_DIRECTION, 'none'>;
+const plotDirections: readonly PlotDirection[] = ['east', 'southeast', 'southwest', 'west', 'northwest', 'northeast'];
+export interface FirstHearthSite { center: FoundingPlot; plots: (FoundingPlot & { direction: PlotDirection })[]; blocker: string | null }
+
+/** The center and the visible, unclaimed first ring use the same yield calculation
+ * as a newly founded town. The center works for free and a household may work
+ * any other claimed cell except deep ocean. No surrounding hidden land is read. */
+export function firstHearthSite(state: GameState, factionId: string, center: number, visible: { has(cell: number): boolean }, blocker: string | null): FirstHearthSite {
+  const quote = (cell: number): FoundingPlot => {
+    const { total, affinity } = cellYields(state, { factionId }, cell);
+    return { cell, biome: effectiveBiome(state, cell), total, affinity };
+  };
+  const claims = getLandIndex(state);
+  const plots: FirstHearthSite['plots'] = [];
+  for (const direction of plotDirections) {
+    const cell = directionNeighbor(center, state.world.width, state.world.height, FLOW_DIRECTION[direction]);
+    if (cell !== null && visible.has(cell) && !claims.has(cell) && state.world.waterDepth[cell] !== 2) plots.push({ ...quote(cell), direction });
+  }
+  plots.sort((a, b) => b.total.food - a.total.food || b.total.industry - a.total.industry || a.cell - b.cell);
+  return { center: quote(center), plots, blocker };
 }
 export function settlementLandYield(state: GameState, town: Settlement): LandYield {
   return townLandYield(state, town);
@@ -568,6 +591,7 @@ export function resolveLandTurn(state: GameState, town: Settlement, emitted: Dom
 }
 
 export function handleLandCapture(state: GameState, settlementId: string, previousOwnerId: string, emitted: DomainEvent[] = []): void {
+  if (rulesVersion(state) >= 83 && state.settlements[settlementId]?.factionId !== previousOwnerId) lapseLostHearthEvent(state, settlementId, previousOwnerId, emitted);
   if (rulesVersion(state) >= 37) removeLandPolicy(state, settlementId, emitted, 'lost');
   if (rulesVersion(state) >= 36) removeWorkerPolicy(state, settlementId, emitted, 'lost');
   const land = state.land.settlements[settlementId], town = state.settlements[settlementId], index = getLandIndex(state);

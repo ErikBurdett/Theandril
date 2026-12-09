@@ -1,0 +1,36 @@
+
+ RUN  v4.1.11 /home/telephoneheater/Work/Theandril
+
+ ❯ |unit| packages/chronicle/src/chronicle.test.ts (6 tests | 1 failed) 368ms
+   × the tome names both sides of each refused envoy while the technical archive retains both notices 83ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| packages/chronicle/src/chronicle.test.ts > the tome names both sides of each refused envoy while the technical archive retains both notices
+AssertionError: expected [] to deeply equal [ 54, 55 ]
+
+- Expected
++ Received
+
+- [
+-   54,
+-   55,
+- ]
++ []
+
+ ❯ packages/chronicle/src/chronicle.test.ts:26:53
+     24|   const documents = generateChronicles(game, archive);
+     25|   const chapters = documents.history.chapters.filter(chapter => chapte…
+     26|   expect(chapters.map(chapter => chapter.turnFrom)).toEqual([archive.i…
+       |                                                     ^
+     27|   expect(documents.historyText.split(refusal)).toHaveLength(3);
+     28|   expect(JSON.parse(documents.technical).records).toEqual(archive.reco…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  02:45:47
+   Duration  1.20s (transform 582ms, setup 0ms, import 763ms, tests 368ms, environment 0ms)
+

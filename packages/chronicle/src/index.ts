@@ -3,7 +3,7 @@ import { ATTUNEMENT_VICTORY, CONTENT_HASH, PROSPERITY_PROJECT } from '@theandril
 import { mapSizeOf, type MapSize } from '@theandril/mapgen';
 import { sameJson, stablePrettyJson } from './json-equivalence';
 import { schema13CampaignBattleSchema, type BattlePresentationObserver } from '@theandril/sim';
-import { isCityState } from '@theandril/sim';
+import { describePatronageRefusal, describeVictoryEvent, isCityState } from '@theandril/sim';
 import { applyCommand, applyCommandForVersion, battleReportForVersion, commandSchemaForVersion, createGame, deserializeGame, eventSchema, campaignBattleSchema, schema15CampaignBattleSchema, legacyCampaignBattleSchema, schema6CampaignBattleSchema, schema7CampaignBattleSchema, serializeGame, stateHash, stateHashForVersion, SAVE_VERSION, type BattleReport, type CommandResult, type DomainEvent, type GameCommand, type GameState, type PhaseObserver } from '@theandril/sim';
 
 export { CampaignJournal, createJournal, resumeJournal } from './journal';
@@ -11,7 +11,7 @@ export type { JournalHeader, JournalCommit, JournalOptions } from './journal';
 
 export type CampaignMode = 'player' | 'watch';
 export type ArchiveCoverage = 'complete' | 'from-save';
-export type ArchiveRulesVersion = 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 | 32 | 33 | 34 | 35 | 36 | 37 | 38 | 39 | 40 | 41 | 42 | 43 | 44 | 45 | 46 | 47 | 48 | 49 | 50 | 51 | 52 | 53 | 54 | 55 | 56 | 57 | 58 | 59 | 60 | 61 | 62 | 63 | 64 | 65 | 66 | 67 | 68 | 69 | 70 | 71 | 72 | 73 | 74 | 75 | 76 | 77 | 78 | 79 | 80 | 81 | 82;
+export type ArchiveRulesVersion = 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 | 32 | 33 | 34 | 35 | 36 | 37 | 38 | 39 | 40 | 41 | 42 | 43 | 44 | 45 | 46 | 47 | 48 | 49 | 50 | 51 | 52 | 53 | 54 | 55 | 56 | 57 | 58 | 59 | 60 | 61 | 62 | 63 | 64 | 65 | 66 | 67 | 68 | 69 | 70 | 71 | 72 | 73 | 74 | 75 | 76 | 77 | 78 | 79 | 80 | 81 | 82 | 83;
 export type ArchivedBattleReport = BattleReport | z.infer<typeof legacyCampaignBattleSchema> | z.infer<typeof schema6CampaignBattleSchema> | z.infer<typeof schema7CampaignBattleSchema>;
 export interface ArchiveRecord {
   sequence: number;
@@ -58,7 +58,7 @@ const legacyArchiveSchema = z.object({
   initialSave: z.string().max(64 * 1024 * 1024), initialHash: hash, initialTurn: turn,
   records: z.array(legacyRecordSchema).max(1_000_000), finalHash: hash.nullable(),
 }).strict();
-const hashVersion = z.union([z.literal(4), z.literal(5), z.literal(6), z.literal(7), z.literal(8), z.literal(9), z.literal(10), z.literal(11), z.literal(12), z.literal(13), z.literal(14), z.literal(15), z.literal(16), z.literal(17), z.literal(18), z.literal(19), z.literal(20), z.literal(21), z.literal(22), z.literal(23), z.literal(24), z.literal(25), z.literal(26), z.literal(27), z.literal(28), z.literal(29), z.literal(30), z.literal(31), z.literal(32), z.literal(33), z.literal(34), z.literal(35), z.literal(36), z.literal(37), z.literal(38), z.literal(39), z.literal(40), z.literal(41), z.literal(42), z.literal(43), z.literal(44), z.literal(45), z.literal(46), z.literal(47), z.literal(48), z.literal(49), z.literal(50), z.literal(51), z.literal(52), z.literal(53), z.literal(54), z.literal(55), z.literal(56), z.literal(57), z.literal(58), z.literal(59), z.literal(60), z.literal(61), z.literal(62), z.literal(63), z.literal(64), z.literal(65), z.literal(66), z.literal(67), z.literal(68), z.literal(69), z.literal(70), z.literal(71), z.literal(72), z.literal(73), z.literal(74), z.literal(75), z.literal(76), z.literal(77), z.literal(78), z.literal(79), z.literal(80), z.literal(81), z.literal(82)]);
+const hashVersion = z.union([z.literal(4), z.literal(5), z.literal(6), z.literal(7), z.literal(8), z.literal(9), z.literal(10), z.literal(11), z.literal(12), z.literal(13), z.literal(14), z.literal(15), z.literal(16), z.literal(17), z.literal(18), z.literal(19), z.literal(20), z.literal(21), z.literal(22), z.literal(23), z.literal(24), z.literal(25), z.literal(26), z.literal(27), z.literal(28), z.literal(29), z.literal(30), z.literal(31), z.literal(32), z.literal(33), z.literal(34), z.literal(35), z.literal(36), z.literal(37), z.literal(38), z.literal(39), z.literal(40), z.literal(41), z.literal(42), z.literal(43), z.literal(44), z.literal(45), z.literal(46), z.literal(47), z.literal(48), z.literal(49), z.literal(50), z.literal(51), z.literal(52), z.literal(53), z.literal(54), z.literal(55), z.literal(56), z.literal(57), z.literal(58), z.literal(59), z.literal(60), z.literal(61), z.literal(62), z.literal(63), z.literal(64), z.literal(65), z.literal(66), z.literal(67), z.literal(68), z.literal(69), z.literal(70), z.literal(71), z.literal(72), z.literal(73), z.literal(74), z.literal(75), z.literal(76), z.literal(77), z.literal(78), z.literal(79), z.literal(80), z.literal(81), z.literal(82), z.literal(83)]);
 // Reports are validated in their original format. Never add modern metadata to old evidence.
 const recordSchema = z.discriminatedUnion('rulesVersion', [
   legacyRecordSchema.extend({ checkpointVersion: hashVersion.nullable(), rulesVersion: z.literal(4) }).strict(),
@@ -140,6 +140,7 @@ const recordSchema = z.discriminatedUnion('rulesVersion', [
   legacyRecordSchema.extend({ battles: z.array(campaignBattleSchema).max(1), checkpointVersion: hashVersion.nullable(), rulesVersion: z.literal(80) }).strict(),
   legacyRecordSchema.extend({ battles: z.array(campaignBattleSchema).max(1), checkpointVersion: hashVersion.nullable(), rulesVersion: z.literal(81) }).strict(),
   legacyRecordSchema.extend({ battles: z.array(campaignBattleSchema).max(1), checkpointVersion: hashVersion.nullable(), rulesVersion: z.literal(82) }).strict(),
+  legacyRecordSchema.extend({ battles: z.array(campaignBattleSchema).max(1), checkpointVersion: hashVersion.nullable(), rulesVersion: z.literal(83) }).strict(),
 ]);
 const archiveSchema = legacyArchiveSchema.extend({ version: z.literal(2), initialSaveVersion: hashVersion, records: z.array(recordSchema).max(1_000_000), finalHashVersion: hashVersion.nullable() }).strict();
 
@@ -243,6 +244,7 @@ export function replayArchive(archive: CampaignArchive): GameState {
 }
 
 const routine = new Set(['army_moved', 'production_queued', 'turn_started', 'campaign_started', 'battle_round', 'siege_progress', 'victory_project_progress', 'land_work_progress']);
+const publicNews = new Set(['victory_project_started', 'victory_project_paused', 'victory_project_resumed', 'victory_project_cancelled', 'campaign_victory', 'epoch_begun', 'crisis_begun', 'crisis_ended']);
 function uniqueEvents(events: DomainEvent[]): DomainEvent[] {
   const seen = new Set<string>();
   return events.filter(event => {
@@ -251,6 +253,26 @@ function uniqueEvents(events: DomainEvent[]): DomainEvent[] {
     if (seen.has(key)) return false;
     seen.add(key); return true;
   });
+}
+
+function clientDecisionText(record: ArchiveRecord, event: DomainEvent, names: Map<string, string>): string | undefined {
+  const refusal = event.type === 'client_refused';
+  const withdrawal = event.type === 'client_broken' || event.type === 'client_ended';
+  if (!refusal && !withdrawal) return;
+  const fallback = refusal ? event.message : undefined;
+  const command = record.command;
+  if (!record.ok || !command || typeof command !== 'object' || !('type' in command)
+    || !('factionId' in command) || typeof command.factionId !== 'string') return fallback;
+  if (refusal ? command.type !== 'respondClient' || !('accept' in command) || command.accept !== false
+    : command.type !== 'renounceClient') return fallback;
+  // Copies go to the two parties. The response order identifies the client,
+  // even when the archive starts after the original offer or oath.
+  const parties = new Set(record.events.filter(copy => copy.type === event.type && copy.turn === event.turn && copy.message === event.message).map(copy => copy.factionId));
+  if (!parties.delete(command.factionId) || parties.size !== 1) return fallback;
+  const [patronId] = parties;
+  const client = names.get(command.factionId), patron = patronId && names.get(patronId);
+  if (!client || !patron) return fallback;
+  return refusal ? describePatronageRefusal(client, patron) : `${client} withdrew its oath to ${patron}. ${event.message}`;
 }
 
 /** No generated motives, speeches or invented casualties: narrative is a rendering of evidence. */
@@ -267,12 +289,15 @@ export function generateChronicles(game: GameState, archive: CampaignArchive): C
     `The record opens with ${initial.factions.map(f => f.name).join(', ')}. Its world bears the seed ${initial.world.seed}.`, coverage,
   ] }];
   const byTurn = new Map<number, { events: DomainEvent[]; records: ArchiveRecord[] }>();
+  const clientDecisions = new Map<DomainEvent, string>();
   for (const record of archive.records) {
     const entry = byTurn.get(record.turn) ?? { events: [], records: [] };
     entry.records.push(record); byTurn.set(record.turn, entry);
     for (const event of uniqueEvents(record.events)) {
       const target = byTurn.get(event.turn) ?? { events: [], records: [] };
       target.events.push(event); byTurn.set(event.turn, target);
+      const decision = clientDecisionText(record, event, names);
+      if (decision) clientDecisions.set(event, decision);
     }
   }
   for (const [number, entry] of [...byTurn].sort(([a], [b]) => a - b)) {
@@ -280,7 +305,8 @@ export function generateChronicles(game: GameState, archive: CampaignArchive): C
     const paragraphs: string[] = [];
     for (const event of events) {
       if (routine.has(event.type)) continue;
-      paragraphs.push(`${names.get(event.factionId) ?? event.factionId}: ${event.message}`);
+      // A public notice's factionId identifies a recipient, not its actor.
+      paragraphs.push(clientDecisions.get(event) ?? (publicNews.has(event.type) ? describeVictoryEvent(event) : `${names.get(event.factionId) ?? event.factionId}: ${event.message}`));
     }
     const movements = events.filter(event => event.type === 'army_moved').length;
     const queues = events.filter(event => event.type === 'production_queued').length;

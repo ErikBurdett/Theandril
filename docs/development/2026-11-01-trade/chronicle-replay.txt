@@ -1,0 +1,23 @@
+factionCount 4 rules82 turn 57 prosperity | rules83 turn 53 prosperity
+first divergence at command index 58 of 970 939
+64: 7 faction.glass_tide {"type":"setLandPolicy","factionId":"faction.glass_tide","settlementId":"settlement.12","improvementId":"improvement.terraced_fields","allowance":26,"reserve":0} ok
+    7 faction.glass_tide {"type":"moveTo","factionId":"faction.glass_tide","armyId":"army.8","target":990} ok
+    8 faction.ashen_compact {"type":"moveTo","factionId":"faction.ashen_compact","armyId":"army.2","target":1113} ok
+    8 faction.reedbound_council {"type":"moveTo","factionId":"faction.reedbound_council","armyId":"army.4","target":531} ok
+65: 7 faction.glass_tide {"type":"proposeTrade","factionId":"faction.glass_tide","targetFactionId":"faction.cinder_march"} ok
+    7 faction.glass_tide {"type":"setLandPolicy","factionId":"faction.glass_tide","settlementId":"settlement.12","improvementId":"improvement.terraced_fields","allowance":26,"reserve":0} ok
+    7 faction.glass_tide {"type":"moveTo","factionId":"faction.glass_tide","armyId":"army.8","target":990} ok
+    8 faction.ashen_compact {"type":"proposeTrade","factionId":"faction.ashen_compact","targetFactionId":"faction.reedbound_council"} ok
+--- character commands before the divergence (rules 65)
+--- character commands before the divergence (rules 64)
+offices held under rules 65: 0 | under rules 64: 0
+--- rules 65 reasons around turn 7
+7 faction.ashen_compact :: Save knowledge for Coastal navigation: 12/30; an observed maritime expedition needs this next link. | Retain 50 coin toward a caravan, its 11-coin founding fee and the next hearth’s running costs; fund basic buildings while saving. | army.2 explores new ground using its available movement budget.
+7 faction.reedbound_council :: Save knowledge for Coastal navigation: 12/30; an observed maritime expedition needs this next link. | Retain 48 coin toward a caravan, its 11-coin founding fee and the next hearth’s running costs; fund basic buildings while saving. | army.4 explores new ground using its available movement budget.
+7 faction.cinder_march :: Save knowledge for Coastal navigation: 12/30; an observed maritime expedition needs this next link. | Hearth 1 commissions one Terraced fields for 26 coin from its planned land budget; further spending needs a new plan. | army.6 explores new ground using its available movement budget.
+7 faction.glass_tide :: Offer faction.cinder_march a trade agreement: 0 of its hearths in sight beside our 1, up to 1 coin a turn. | Hearth 1 commissions one Terraced fields for 26 coin from its planned land budget; further spending needs a new plan. | army.8 explores new ground using its available movement budget.
+--- rules 64 reasons around turn 7
+7 faction.ashen_compact :: Save knowledge for Coastal navigation: 12/30; an observed maritime expedition needs this next link. | Retain 50 coin toward a caravan, its 11-coin founding fee and the next hearth’s running costs; fund basic buildings while saving. | army.2 explores new ground using its available movement budget.
+7 faction.reedbound_council :: Save knowledge for Coastal navigation: 12/30; an observed maritime expedition needs this next link. | Retain 48 coin toward a caravan, its 11-coin founding fee and the next hearth’s running costs; fund basic buildings while saving. | army.4 explores new ground using its available movement budget.
+7 faction.cinder_march :: Save knowledge for Coastal navigation: 12/30; an observed maritime expedition needs this next link. | Hearth 1 commissions one Terraced fields for 26 coin from its planned land budget; further spending needs a new plan. | army.6 explores new ground using its available movement budget.
+7 faction.glass_tide :: Hearth 1 commissions one Terraced fields for 26 coin from its planned land budget; further spending needs a new plan. | army.8 explores new ground using its available movement budget.

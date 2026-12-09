@@ -1,0 +1,195 @@
+
+> theandril@0.1.0 test:unit /home/telephoneheater/Work/Theandril
+> vitest run --project unit
+
+
+ RUN  v4.1.11 /home/telephoneheater/Work/Theandril
+
+ ❯ |unit| packages/sim/src/features-in-sight.test.ts (2 tests | 1 failed) 261ms
+   × rules 39 remembers every surveyed hex, found or empty, bounded and oldest first, and keeps it out of older rules 144ms
+ ❯ |unit| packages/sim/src/save.test.ts (30 tests | 6 failed) 838ms
+     × migrates explicit v0 nextEntityId snapshots without changing campaign state 73ms
+     × verifies v1 checksums and the known content pack before adding warfare defaults 25ms
+     × migrates checked v2 state into settlement provenance and diplomacy defaults 15ms
+     × continues a synthetic v2 field-battle shape with an initialized war memory 91ms
+     × migrates the recognized v3 content pack and verifies its checksum before defaults 17ms
+     × preserves a synthetic v3 siege-battle shape and its pending conquest decision 46ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| packages/sim/src/features-in-sight.test.ts > rules 39 remembers every surveyed hex, found or empty, bounded and oldest first, and keeps it out of older rules
+Error: Cannot read save: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "trade"
+    ],
+    "path": [
+      "state"
+    ],
+    "message": "Unrecognized key: \"trade\""
+  }
+]
+ ❯ deserializeGame packages/sim/src/save.ts:1721:25
+    1719|   let originalVersion: number;
+    1720|   try { const raw: unknown = JSON.parse(text); originalVersion = z.obj…
+    1721|   catch (error) { throw new Error('Cannot read save: ' + (error instan…
+       |                         ^
+    1722|   assert(envelope.contentHash === CONTENT_HASH, 'content hash does not…
+    1723|   const data = envelope.state;
+ ❯ packages/sim/src/features-in-sight.test.ts:71:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  |unit| packages/sim/src/save.test.ts > save validation and migration > migrates explicit v0 nextEntityId snapshots without changing campaign state
+Error: Cannot read save: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "trade"
+    ],
+    "path": [
+      "state"
+    ],
+    "message": "Unrecognized key: \"trade\""
+  }
+]
+ ❯ deserializeGame packages/sim/src/save.ts:1721:25
+    1719|   let originalVersion: number;
+    1720|   try { const raw: unknown = JSON.parse(text); originalVersion = z.obj…
+    1721|   catch (error) { throw new Error('Cannot read save: ' + (error instan…
+       |                         ^
+    1722|   assert(envelope.contentHash === CONTENT_HASH, 'content hash does not…
+    1723|   const data = envelope.state;
+ ❯ packages/sim/src/save.test.ts:164:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  |unit| packages/sim/src/save.test.ts > save validation and migration > verifies v1 checksums and the known content pack before adding warfare defaults
+Error: Cannot read save: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "trade"
+    ],
+    "path": [
+      "state"
+    ],
+    "message": "Unrecognized key: \"trade\""
+  }
+]
+ ❯ deserializeGame packages/sim/src/save.ts:1721:25
+    1719|   let originalVersion: number;
+    1720|   try { const raw: unknown = JSON.parse(text); originalVersion = z.obj…
+    1721|   catch (error) { throw new Error('Cannot read save: ' + (error instan…
+       |                         ^
+    1722|   assert(envelope.contentHash === CONTENT_HASH, 'content hash does not…
+    1723|   const data = envelope.state;
+ ❯ packages/sim/src/save.test.ts:172:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  |unit| packages/sim/src/save.test.ts > save validation and migration > migrates checked v2 state into settlement provenance and diplomacy defaults
+Error: Cannot read save: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "trade"
+    ],
+    "path": [
+      "state"
+    ],
+    "message": "Unrecognized key: \"trade\""
+  }
+]
+ ❯ deserializeGame packages/sim/src/save.ts:1721:25
+    1719|   let originalVersion: number;
+    1720|   try { const raw: unknown = JSON.parse(text); originalVersion = z.obj…
+    1721|   catch (error) { throw new Error('Cannot read save: ' + (error instan…
+       |                         ^
+    1722|   assert(envelope.contentHash === CONTENT_HASH, 'content hash does not…
+    1723|   const data = envelope.state;
+ ❯ packages/sim/src/save.test.ts:190:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  |unit| packages/sim/src/save.test.ts > save validation and migration > continues a synthetic v2 field-battle shape with an initialized war memory
+Error: Cannot read save: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "trade"
+    ],
+    "path": [
+      "state"
+    ],
+    "message": "Unrecognized key: \"trade\""
+  }
+]
+ ❯ deserializeGame packages/sim/src/save.ts:1721:25
+    1719|   let originalVersion: number;
+    1720|   try { const raw: unknown = JSON.parse(text); originalVersion = z.obj…
+    1721|   catch (error) { throw new Error('Cannot read save: ' + (error instan…
+       |                         ^
+    1722|   assert(envelope.contentHash === CONTENT_HASH, 'content hash does not…
+    1723|   const data = envelope.state;
+ ❯ packages/sim/src/save.test.ts:209:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  |unit| packages/sim/src/save.test.ts > save validation and migration > migrates the recognized v3 content pack and verifies its checksum before defaults
+Error: Cannot read save: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "trade"
+    ],
+    "path": [
+      "state"
+    ],
+    "message": "Unrecognized key: \"trade\""
+  }
+]
+ ❯ deserializeGame packages/sim/src/save.ts:1721:25
+    1719|   let originalVersion: number;
+    1720|   try { const raw: unknown = JSON.parse(text); originalVersion = z.obj…
+    1721|   catch (error) { throw new Error('Cannot read save: ' + (error instan…
+       |                         ^
+    1722|   assert(envelope.contentHash === CONTENT_HASH, 'content hash does not…
+    1723|   const data = envelope.state;
+ ❯ packages/sim/src/save.test.ts:222:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  |unit| packages/sim/src/save.test.ts > save validation and migration > preserves a synthetic v3 siege-battle shape and its pending conquest decision
+Error: Cannot read save: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "trade"
+    ],
+    "path": [
+      "state"
+    ],
+    "message": "Unrecognized key: \"trade\""
+  }
+]
+ ❯ deserializeGame packages/sim/src/save.ts:1721:25
+    1719|   let originalVersion: number;
+    1720|   try { const raw: unknown = JSON.parse(text); originalVersion = z.obj…
+    1721|   catch (error) { throw new Error('Cannot read save: ' + (error instan…
+       |                         ^
+    1722|   assert(envelope.contentHash === CONTENT_HASH, 'content hash does not…
+    1723|   const data = envelope.state;
+ ❯ migrateCurrent packages/sim/src/save.test.ts:244:24
+ ❯ packages/sim/src/save.test.ts:248:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  2 failed | 314 passed (316)
+      Tests  7 failed | 2384 passed (2391)
+   Start at  21:49:44
+   Duration  34.38s (transform 45.43s, setup 0ms, import 261.24s, tests 400.65s, environment 36ms)
+
+ ELIFECYCLE  Command failed with exit code 1.

@@ -4,7 +4,7 @@ import { assertSupplyAccessResponse } from './supply-access-response';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { CAMPAIGN_PACES, FACTIONS } from '@theandril/content';
-import { GENERATOR_VERSION, MAP_TYPES, RECOMMENDED_CITY_STATES, RECOMMENDED_FACTION_COUNTS, mapDimensions, type MapSize, type WorldLayout } from '@theandril/mapgen';
+import { BIOME_NAMES, GENERATOR_VERSION, MAP_TYPES, RECOMMENDED_CITY_STATES, RECOMMENDED_FACTION_COUNTS, mapDimensions, type MapSize, type WorldLayout } from '@theandril/mapgen';
 import type { CampaignPace, DevelopmentFocus, GameCommand, MapObservation, MovementQuery, Observation, PeaceAssessment, PeaceTerms } from '@theandril/sim';
 import { WorldRenderer, type ArtStatus, type MapPointerInput, type BattleSceneView } from '@theandril/render';
 import { MovementMapHint, useMapMovement, type MapMovement, type MovementReview } from './movement';
@@ -24,18 +24,20 @@ import type { GroupMovementIssue, GroupMovementPreviewIssue } from './group-move
 import type { SelectionGroupIssue, SelectionGroupResult } from './selection-groups';
 import { assertSelectionGroupResponse } from './selection-group-response';
 import { CampaignChronicles } from './chronicles';
-import { CampaignProgression, PublicProjects } from './progression';
+import { CampaignProgression, PublicProjects, publicBidFocusId } from './progression';
 import { BattleHistory } from './warfare';
 import { BattlefieldPanel } from './battle';
 import type { BattleTransfer } from './battle-transfer';
 import { RealmRoster, RealmJournal } from './realm-windows';
 import { MapActions, type MapActionTab } from './map-actions';
 import { getMapActionChoices } from './map-action-context';
+import { FoundingForm } from './founding';
+import { yieldText } from './land-text';
 import { managementPanes } from './map-management';
 import { CampaignWindow, HudIcon } from './campaign-window';
 import { resolveCampaignSeed } from './campaign-seed';
 import { CharacterRegistry } from './characters';
-import { FactionEncounters } from './diplomacy';
+import { CLIENT_OATH_NOTICE_TURNS, clientOathsByExpiry, diplomacyRealmName, encounterFocusId, renounceOathFocusId, FactionEncounters } from './diplomacy';
 import { TaxPolicy } from './taxes';
 import { Legitimacy } from './legitimacy';
 import { HearthEvents } from './hearth-events';
@@ -136,7 +138,7 @@ function App() {
   const observationRef = useRef<Observation | undefined>(undefined);
   const selectionRef = useRef<Selection>({});
   const selectionRevision = useRef(0);
-  const pendingFound = useRef<{ requestId: number; armyId: string; cell: number; selectionRevision: number } | undefined>(undefined);
+  const pendingFound = useRef<{ requestId: number; armyId: string; cell: number; selectionRevision: number; householdPlot?: number } | undefined>(undefined);
   const hash = useRef('');
   const metrics = useRef<WorkerMetrics>({ generationMs: 0, commandMs: 0, aiMs: 0, transferBytes: 0, totalTransferBytes: 0, cellTransferBytes: 0, landQueryCount: 0, landQueryBytes: 0, totalLandQueryBytes: 0 });
   const [observation, setObservation] = useState<Observation>();
@@ -149,6 +151,7 @@ function App() {
   const popupSerial = useRef(0);
   const [mapOnly, setMapOnly] = useState(false);
   const [showSupply, setShowSupply] = useState(true);
+  const [affairsFocus, setAffairsFocus] = useState<string>();
   const [managementWindow, setManagementWindow] = useState<ManagementWindow>();
   const [mapMenus, setMapMenus] = useState(true);
   const mapMenusRef = useRef(true); mapMenusRef.current = mapMenus;
@@ -201,12 +204,12 @@ function App() {
   const [characterContext, setCharacterContext] = useState<{ characterId?: string; armyId?: string }>();
   const mapFocusAfterWindow = useRef(false);
   useEffect(() => {
-    if (!mapFocusAfterWindow.current || characterContext || managementWindow) return;
+    if (!mapFocusAfterWindow.current || characterContext || managementWindow || progressionOpen) return;
     // Native child/parent dialog cleanup restores its opener first. A Locate
     // action intentionally returns keyboard ownership to the revealed map.
     mapFocusAfterWindow.current = false;
     mapHost.current?.focus({ preventScroll: true });
-  }, [characterContext, managementWindow]);
+  }, [characterContext, managementWindow, progressionOpen]);
   const [chroniclesOpen, setChroniclesOpen] = useState(false);
   const [artLabOpen, setArtLabOpen] = useState(false);
   const [artStatus, setArtStatus] = useState<ArtStatus>();
@@ -475,7 +478,12 @@ function App() {
         if (mapPopupRef.current && !foundedTown && (current.armyId && (!army || army.cell !== mapPopupRef.current.cell) || current.settlementId && !settlement)) closeMapActions();
         if (foundedTown) {
           setRegistry('settlements'); select({ settlementId: foundedTown.id, cell: foundedTown.cell }, true);
-          if (mapPopupRef.current) openMapActions(foundedTown.cell, mapPopupRef.current.anchor, foundedTown.id);
+          if (mapPopupRef.current) {
+            const plot = found?.householdPlot;
+            if (plot !== undefined && view.land.settlements.find(town => town.settlementId === foundedTown.id)?.claimed.includes(plot)) {
+              openMapActions(plot, undefined, `tile.${plot}`, 'land', true);
+            } else openMapActions(foundedTown.cell, mapPopupRef.current.anchor, foundedTown.id);
+          }
         } else if (found && found.selectionRevision !== selectionRevision.current) {
           // The player inspected another entity or cleared selection while the order resolved.
           if (army) select({ armyId: army.id, cell: army.cell });
@@ -744,14 +752,14 @@ function App() {
     if (!result || typeof result.message !== 'string') throw new Error('The defensive theater response is missing. Restore the campaign before continuing.');
     return { accepted: result.accepted, message: result.message };
   };
-  const command = (order: GameCommand) => {
+  const command = (order: GameCommand, householdPlot?: number) => {
     if (groupPostingRequests.current.busy || groupPatrolRequests.current.busy || groupLandPolicyRequests.current.busy || groupWorkerPolicyRequests.current.busy || groupCharterRequests.current.busy || groupProductionRequests.current.busy || groupMovementRequests.current.busy || selectionGroupRequests.current.busy) return;
     if (campaignRef.current.mode === 'watch' || observationRef.current?.victory) return;
     if (['endTurn', 'move', 'moveTo', 'queueMovement', 'resumeMovement', 'embarkArmy', 'disembarkArmy', 'assault', 'attack', 'resolveBattle'].includes(order.type)) closeMapActions();
     const id = send({ type: 'command', command: order });
     if (order.type === 'found') {
       const army = observationRef.current?.armies.find(item => item.id === order.armyId);
-      if (army) pendingFound.current = { requestId: id, armyId: army.id, cell: army.cell, selectionRevision: selectionRevision.current };
+      if (army) pendingFound.current = { requestId: id, armyId: army.id, cell: army.cell, selectionRevision: selectionRevision.current, householdPlot };
     }
   };
   const reviewMovement: MovementReview = (armyId, target, append) => new Promise((resolve, reject) => {
@@ -889,6 +897,10 @@ function App() {
   const nextActions = useMemo(() => observation ? actionCandidates(observation) : { armies: [], settlements: [], households: [], theaters: [] }, [observation]);
   const unassignedHouseholds = nextActions.households.reduce((total, town) => total + town.unassignedHouseholds, 0);
   const actionCauses = useMemo(() => actionGroups(nextActions), [nextActions]);
+  const nextHearthEvent = campaign.mode === 'player' && !observation?.victory
+    ? observation?.hearthEvents?.reduce<NonNullable<Observation['hearthEvents']>[number] | undefined>(
+      (first, event) => !first || event.expiresTurn < first.expiresTurn ? event : first, undefined)
+    : undefined;
   const jumpToAction = (kind: ActionKind, direction: Direction = 1, cause?: ActionCause) => {
     if (navigationLocked) return;
     if (kind === 'theater') {
@@ -939,8 +951,47 @@ function App() {
   const persistence = <><button disabled={busy} onClick={() => send({ type: 'load' })}>Load campaign</button><button disabled={busy} onClick={() => send({ type: 'loadAuto' })}>Restore autosave</button><button disabled={busy} onClick={() => fileInput.current?.click()}>Import campaign</button></>;
 
   const popupActive = Boolean(mapPopup && !managementWindow && !showSetup && !battleActive && !observation?.pendingCapture && !generating && !recoveryRequired);
-  const openWindow = (kind: ManagementWindow) => { closeMapActions(); pauseWatch(); setManagementWindow(kind); };
+  const openWindow = (kind: ManagementWindow, focusId?: string) => { setAffairsFocus(focusId); closeMapActions(); pauseWatch(); setManagementWindow(kind); };
   const manageInPanel = () => openWindow('orders');
+  const clientPledge = campaign.mode === 'player' ? observation?.progression.unification?.clientPledge : undefined;
+  const ownClientOaths = useMemo(() => observation ? clientOathsByExpiry(observation) : [], [observation]);
+  const firstOath = ownClientOaths[0];
+  const expiringOath = campaign.mode === 'player' && observation && !observation.victory && firstOath && firstOath.expiresTurn - observation.turn <= CLIENT_OATH_NOTICE_TURNS ? firstOath : undefined;
+  const expiringCount = expiringOath ? ownClientOaths.filter(bond => bond.expiresTurn === expiringOath.expiresTurn).length : 0;
+  const expiryLabel = observation && expiringOath && (expiringCount === 1
+    ? `Oath of ${diplomacyRealmName(observation, expiringOath.clientId)} ends on turn ${expiringOath.expiresTurn}`
+    : `${expiringCount} client oaths end on turn ${expiringOath.expiresTurn}`);
+  const nextPatronageOffer = campaign.mode === 'player' && !observation?.victory
+    ? observation?.diplomacy.clientOffers.reduce<Observation['diplomacy']['clientOffers'][number] | undefined>(
+      (first, offer) => offer.clientId === factionId && (!first || offer.expiresTurn < first.expiresTurn) ? offer : first, undefined)
+    : undefined;
+  const offerPatron = nextPatronageOffer && observation && diplomacyRealmName(observation, nextPatronageOffer.patronId);
+  const focusAffairs = (target: string) => {
+    if (managementWindow === 'affairs') {
+      document.getElementById(target)?.focus();
+      return;
+    }
+    setProgressionOpen(false);
+    openWindow('affairs', target);
+  };
+  const reviewOath = (patronId: string) => focusAffairs(renounceOathFocusId(patronId));
+  const reviewBid = (bidId: string) => focusAffairs(publicBidFocusId(bidId));
+  const openDecision = (button: HTMLButtonElement, target: string) => {
+    const disclosure = button.closest('details');
+    if (disclosure) disclosure.open = false;
+    focusAffairs(target);
+  };
+  const locateProject = (cell: number, settlementId?: string) => {
+    mapFocusAfterWindow.current = true;
+    closeMapActions();
+    select({ cell, settlementId }, true);
+    setManagementWindow(undefined);
+  };
+  const hearthDecision = nextHearthEvent && <button className="hearth-decision" disabled={navigationLocked} aria-haspopup="dialog"
+    onClick={() => openWindow('affairs', nextHearthEvent.id)}>
+    <strong>{nextHearthEvent.name} · {nextHearthEvent.settlementName}</strong>
+    <span>Before turn {nextHearthEvent.expiresTurn} · Current default: {nextHearthEvent.defaultChoiceLabel}</span>
+  </button>;
   const showMap = () => { closeMapActions(); mapFocusAfterWindow.current = Boolean(managementWindow); setManagementWindow(undefined); if (selection.cell !== undefined) renderer.current?.focus(selection.cell); mapHost.current?.focus({ preventScroll: true }); };
   const worldOverview = () => { closeMapActions(); setManagementWindow(undefined); renderer.current?.fitWorld(); mapHost.current?.focus({ preventScroll: true }); setFeedback('World overview shows permitted geography. Select a hex, then Focus selection or zoom in for local detail. Roads and armies are omitted at this scale.'); };
   const managedSelect = (next: Selection, focus = false) => {
@@ -960,8 +1011,13 @@ function App() {
   }, [observation, mapPopup?.cell, selection.settlementId, army, fogEnabled]);
   const popupChoice = popupChoices.find(choice => choice.id === mapPopup?.choiceId)
     ?? popupChoices.find(choice => choice.id === (selection.armyId ?? selection.settlementId)) ?? popupChoices[0];
+  const foundingSite = army?.firstHearthSite;
+  const scout = foundingSite && ownArmies.find(candidate => candidate.id !== army?.id && !candidate.carrierId && candidate.movement > 0 && !candidate.movementBlocker && candidate.formations.some(item => item.unitId === 'unit.scout'));
   const popupTabs: MapActionTab[] = panes ? army ? [
     { id: 'actions', label: 'Actions', render: () => <div className="army-quick-actions"><button className="primary wide" disabled={ordersBusy || Boolean(army.carrierId)} onClick={() => { closeMapActions(); mapHost.current?.focus({ preventScroll: true }); }}>Move on map</button>{army.movementBlocker && <p className="field-help">{army.movementBlocker}</p>}{panes.founding}<div className="army-quick-links"><button onClick={() => openMapActions(army.cell, mapPopup?.anchor, army.id, 'route')}>Plan a route</button><button onClick={() => openMapActions(army.cell, mapPopup?.anchor, army.id, 'combat')}>Battle orders</button>{(army.domain === 'naval' || army.carrierId) && <button onClick={() => openMapActions(army.cell, mapPopup?.anchor, army.id, 'transport')}>Transport</button>}</div>{movement.route && <p className="field-help">{movement.route.status === 'paused' ? '⚑ Journey interrupted — review your route.' : 'A journey is queued.'}</p>}</div> },
+    ...(foundingSite ? [{ id: 'founding', label: 'Found here', render: () => <FoundingForm key={army.id + ':' + army.cell} army={army} growth={observation?.growth} site={foundingSite}
+      name={name} setName={setName} busy={ordersBusy} found={plot => command({ type: 'found', factionId, armyId: army.id, name }, plot)}
+      scout={scout ? { name: scout.name, select: () => { closeMapActions(); select({ armyId: scout.id, cell: scout.cell }, true); mapHost.current?.focus({ preventScroll: true }); } } : undefined}/> }] : []),
     { id: 'composition', label: 'Composition', render: () => panes.composition },
     { id: 'officers', label: 'Officers', render: () => panes.officers },
     { id: 'route', label: 'Route', render: () => panes.routes },
@@ -974,7 +1030,7 @@ function App() {
     { id: 'officers', label: 'Officers', render: () => <>{panes.officers}{panes.defense}</> },
     { id: 'hex', label: 'Hex', render: () => panes.location },
   ] : [{ id: 'hex', label: 'Hex', render: () => panes.location }] : [];
-  if (observation) popupTabs.push({ id: 'diplomacy', label: observation.diplomacy.offers.length ? `Diplomacy (${observation.diplomacy.offers.length})` : 'Diplomacy', render: () => <FactionEncounters view={observation} busy={controlLocked} issue={command} stateHash={hash.current} review={reviewPeace}/> });
+  if (observation) popupTabs.push({ id: 'diplomacy', label: observation.diplomacy.offers.length ? `Diplomacy (${observation.diplomacy.offers.length})` : 'Diplomacy', render: () => <FactionEncounters view={observation} ownClients={ownClientOaths} busy={controlLocked} issue={command} stateHash={hash.current} review={reviewPeace} reviewBid={reviewBid}/> });
 
   return <div className={`application${observation && !showSetup ? ' campaign-session' : ''}`} style={{ '--text-scale': textScale } as React.CSSProperties} data-reduce-motion={reduceMotion ? 'true' : undefined}>
     <input className="file-input" ref={fileInput} type="file" aria-label="Import save file" accept=".theandril,application/gzip" onChange={event => { void importFile(event.target.files?.[0]); event.target.value = ''; }} />
@@ -989,16 +1045,26 @@ function App() {
     <details ref={campaignOptions} className="campaign-options" data-testid="campaign-menu"><summary>Campaign & settings</summary><div className="options-content"><a className="developer-updates-link" href={publicAssetUrl('/updates/')} target="_blank" rel="noopener noreferrer" aria-label="Developer updates (opens in a new tab)">Developer updates <span aria-hidden="true">↗</span></a>{observation && <><button disabled={busy} onClick={() => send({ type: 'save' })}>Save campaign</button><button disabled={busy} onClick={() => send({ type: 'export' })}>Export campaign</button>{persistence}<button disabled={busy} onClick={() => { pauseWatch(); setSeed(''); setShowSetup(true); }}>New campaign</button></>}<label className="map-menu-setting"><input type="checkbox" checked={mapMenus} onChange={event => { setMapMenus(event.target.checked); closeMapActions(); }}/>Map click menus</label><p className="field-help">Click an army, town, or tile for local actions. Turn this off to use full orders from the command tray; Open map actions remains available.</p><label>Text scale<select value={textScale} onChange={event => changeSettings({ textScale: event.target.value as TextScale })}><option value="1">100%</option><option value="1.15">115%</option><option value="1.3">130%</option></select></label><label className="settings-toggle"><input type="checkbox" checked={reduceMotion} onChange={event => changeSettings({ reduceMotion: event.target.checked })}/>Reduce motion</label>{settingsError && <p className="field-help" role="status" data-testid="settings-error">{settingsError}</p>}<label>End turn shortcut<input value={turnKey} maxLength={1} onChange={event => changeShortcut('turn', event.target.value)}/></label><label>Next army shortcut<input value={armyKey} maxLength={1} onChange={event => changeShortcut('army', event.target.value)}/></label><label>Next settlement shortcut<input value={settlementKey} maxLength={1} onChange={event => changeShortcut('settlement', event.target.value)}/></label>{bindingError && <p role="alert">{bindingError}</p>}</div></details>
     </div>
     {!observation || showSetup ? <main className="landing">
-      <div className="opening"><span className="eyebrow">Keep the hearth. Keep the oath.</span><h2>From the ashes,<br/>a new dominion.</h2><p>The old roads end in wilderness. Lead your chosen people beyond their last milestones: chart the forests, raise a settlement, and give your people a future.</p><div className="opening-rule"/><p className="subtle">Found a hearth. Work its land.<br/>Send wayfinders into the unknown.</p><p><a className="developer-updates-link" href={publicAssetUrl('/updates/')} target="_blank" rel="noopener noreferrer" aria-label="Developer updates (opens in a new tab)">Developer updates <span aria-hidden="true">↗</span></a></p></div>
+      <div className="opening">
+        <span className="eyebrow">Keep the hearth. Keep the oath.</span>
+        <h2>From the ashes,<br/>a new dominion.</h2>
+        <p>The old roads end in wilderness. Lead your chosen people beyond their last milestones: chart the forests, raise a settlement, and give your people a future.</p>
+        <div className="opening-rule"/>
+        <p id="opening-settings">{WORLD_SIZES.find(([id]) => id === size)?.[1]} world · {MAP_TYPES.find(type => type.id === layout)?.name} · {factionCount} major realms · {cityStateCount} city-states · {pace} pace</p>
+        <button className="primary" type="submit" form="campaign-setup" disabled={busy} aria-describedby="opening-settings">
+          {newMode === 'watch' ? 'Watch an AI campaign' : `Play as ${FACTIONS.find(faction => faction.id === factionDefinitionId)?.name}`}
+        </button>
+        <p><a className="developer-updates-link" href={publicAssetUrl('/updates/')} target="_blank" rel="noopener noreferrer" aria-label="Developer updates (opens in a new tab)">Developer updates <span aria-hidden="true">↗</span></a></p>
+      </div>
       <section className="setup panel"><span className="eyebrow">A chronicle begins</span><h2>Establish your campaign</h2><div className="faction-card"><FactionArt contentId="ui.crest" definitionId={factionDefinitionId} label="Selected culture crest" decorative/><div><h3>{FACTIONS.find(faction => faction.id === factionDefinitionId)?.name}</h3><p>Your chosen player seat</p></div></div>
-        <form onSubmit={begin}>
+        <form id="campaign-setup" onSubmit={begin}>
           <FactionSelection value={factionDefinitionId} onChange={setFactionDefinitionId}/>
           <label>World seed<input name="seed" inputMode="numeric" value={seed} placeholder="Random for each new campaign" aria-describedby="world-seed-help" onChange={event => setSeed(event.target.value)}/></label>
           <p id="world-seed-help" className="field-help">Leave blank for a fresh random world. Enter a seed to revisit a world; its seed is shown above the map.</p>
           <label>World size<select value={size} onChange={event => changeWorldSize(event.target.value as MapSize)}>{WORLD_SIZES.map(([value, label]) => { const { width, height } = mapDimensions(value, GENERATOR_VERSION); return <option key={value} value={value}>{label} · {(width * height).toLocaleString('en-US')} hexes · {RECOMMENDED_FACTION_COUNTS[value]} realms</option>; })}</select></label>
           <label>Faction count<input type="number" min={2} max={42} step={1} required value={factionCount} aria-describedby="faction-density-help" onChange={event => setFactionCount(event.target.value)}/></label>
           <label>City-states<input type="number" min={0} max={48} step={1} required value={cityStateCount} aria-describedby="city-state-help" onChange={event => setCityStateCount(event.target.value)}/></label>
-          <p id="city-state-help" className="field-help" data-testid="city-state-help">Independent single-city powers that settle the land between realms and can be conquered like any neighbour. Recommended here: {RECOMMENDED_CITY_STATES[size]}. They borrow a culture's art under their own banner colour.</p>
+          <p id="city-state-help" className="field-help" data-testid="city-state-help">Hire a company, court a city-state as a client, or contest its hearth. Market towns, clanholds, nomad camps and pirate coves offer different companies and tribute. Recommended here: {RECOMMENDED_CITY_STATES[size]}.</p>
           <p id="faction-density-help" className="field-help" data-testid="faction-density-help">Recommended for this size: {RECOMMENDED_FACTION_COUNTS[size]} realms. Changing world size resets this recommendation; you can override it. {FACTIONS.length} introductory faction templates are authored. Additional seats are generated variants, not additional authored nations. Extreme crowding is not balanced.</p>
           <label>Map type<select value={layout} aria-describedby="map-type-help" onChange={event => setLayout(event.target.value as WorldLayout)}>{MAP_TYPES.map(type => <option key={type.id} value={type.id}>{type.name}</option>)}</select></label>
           <p id="map-type-help" className="field-help">{MAP_TYPES.find(type => type.id === layout)?.description}</p>
@@ -1011,7 +1077,7 @@ function App() {
         </form>{generating && <button className="wide" onClick={cancel}>Cancel generation</button>}<div className="save-actions">{persistence}</div>{observation && <button className="wide" onClick={() => setShowSetup(false)}>Return to campaign</button>}</section>
       <PublicCultures/>
     </main> : null}
-    {observation?.victory && !showSetup && <section className="victory-banner" data-testid="victory-result" aria-label="Campaign result"><span className="eyebrow">The witnesses seal the book</span><h2>{observation.factions.find(faction => faction.id === observation.victory?.factionId)?.name ?? observation.victory.factionId} achieved {observation.victory.path === 'unification' ? 'Unification' : observation.victory.path === 'attunement' ? 'Attunement' : 'Prosperity'}</h2><p>Turn {observation.victory.turn} · {observation.victory.path === 'unification' ? 'Two thirds of the world’s hearths held through the public window.' : observation.victory.path === 'attunement' ? 'The sealed working bound the Ashfall’s seams to the realm through the public window.' : 'The Hearth Exchange is complete.'} Campaign orders have ended.</p><button className="primary" onClick={openChronicles}>Read campaign chronicles</button></section>}
+    {observation?.victory && !showSetup && <section className="victory-banner" data-testid="victory-result" aria-label="Campaign result"><span className="eyebrow">The witnesses seal the book</span><h2>{observation.factions.find(faction => faction.id === observation.victory?.factionId)?.name ?? observation.victory.factionId} achieved {observation.victory.path === 'unification' ? 'Unification' : observation.victory.path === 'attunement' ? 'Attunement' : 'Prosperity'}</h2><p>Turn {observation.victory.turn} · {observation.victory.path === 'unification' ? 'The realm held its capital and enough hearths through the public window.' : observation.victory.path === 'attunement' ? 'The sealed working bound the Ashfall’s seams to the realm through the public window.' : 'The Hearth Exchange is complete.'} Campaign orders have ended.</p><button className="primary" onClick={openChronicles}>Read campaign chronicles</button></section>}
     {observation && <main className={`campaign${battleActive ? ' battle-active' : ''}${mapOnly ? ' map-only' : ''}`} style={showSetup ? { display: 'none' } : undefined}>
       <section className="map-section" aria-label={battleActive ? "Battlefield" : "Strategic map"}><div className="map-title"><span className="eyebrow">The uncharted marches</span><span>SEED {observation.seed} · {observation.width} × {observation.height}<br/><span data-testid="campaign-layout">{observation.layout === 'legacy' || !observation.layout ? 'Legacy geography' : MAP_TYPES.find(type => type.id === observation.layout)?.name ?? observation.layout}</span></span></div><div className="map-host" data-testid="map-container" ref={mapHost} tabIndex={0} aria-label={battleActive ? 'Battlefield. Select a figure to inspect it. Keyboard inspection and real orders are below the field.' : "World map. Select an army then click a highlighted hex to move or an enemy to attack. Hover to preview routes. Drag to pan; scroll to zoom all the way to world overview. Arrow keys pan; plus and minus zoom. Focus selection returns to local detail. Enter opens map actions for the selection. Escape closes map actions before clearing selection. The army panel has keyboard and touch route controls."} onPointerDownCapture={event => { mapDragStart.current = { x: event.clientX, y: event.clientY }; }} onPointerMoveCapture={event => { const start = mapDragStart.current; if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 5) closeMapActions(); }} onPointerUpCapture={() => { mapDragStart.current = undefined; }} onPointerCancelCapture={() => { mapDragStart.current = undefined; }} onWheelCapture={closeMapActions} onKeyDown={event => { if (battleActive || mapPopupRef.current) return; if (event.key === 'Enter' && selection.cell !== undefined) { event.preventDefault(); openMapActions(selection.cell); return; } const moves: Record<string, [number, number]> = { ArrowLeft: [70, 0], ArrowRight: [-70, 0], ArrowUp: [0, 70], ArrowDown: [0, -70] }; const move = moves[event.key]; if (move) { event.preventDefault(); renderer.current?.pan(...move); } if (event.key === '+' || event.key === '=') renderer.current?.zoom(1.2); if (event.key === '-') renderer.current?.zoom(1 / 1.2); }}/><MovementMapHint movement={movement}/><div className="map-compass" aria-hidden="true"><span>N</span>✧</div><nav className="hud-tools" aria-label="Map management">
         <button aria-haspopup="dialog" onClick={() => showRegistry('armies')}><HudIcon symbol="armies"/><span>Armies &amp; fleets</span></button>
@@ -1037,22 +1103,29 @@ function App() {
       onClose={closeMapActions} returnFocus={mapHost.current} onManageInPanel={manageInPanel}
       suspended={progressionOpen || Boolean(characterContext) || chroniclesOpen || artLabOpen}
     />}
-    {observation && managementWindow && !showSetup && !battleActive && !observation.pendingCapture && <CampaignWindow key={managementWindow} title={{ registry: 'Realm registry', orders: 'Selected orders', affairs: 'Realm affairs', journal: 'Campaign journal', guide: 'Map guide' }[managementWindow]} subtitle={managementWindow === 'orders' ? army?.name ?? settlement?.name ?? 'Map inspection' : realmName} close={() => setManagementWindow(undefined)} returnFocus={mapHost.current}>
+    {observation && managementWindow && !showSetup && !battleActive && !observation.pendingCapture && <CampaignWindow key={managementWindow} initialFocusId={managementWindow === 'affairs' ? affairsFocus : undefined} title={{ registry: 'Realm registry', orders: 'Selected orders', affairs: 'Realm affairs', journal: 'Campaign journal', guide: 'Map guide' }[managementWindow]} subtitle={managementWindow === 'orders' ? army?.name ?? settlement?.name ?? 'Map inspection' : realmName} close={() => setManagementWindow(undefined)} returnFocus={mapHost.current}>
       {managementWindow === 'registry' && <RealmRoster key={registryEpoch} view={observation} inspectBusy={inspectBusy} onGroupPosting={issueGroupPosting} onGroupPatrol={issueGroupPatrol} onGroupCharter={issueGroupCharter} onGroupWorkerPolicy={issueGroupWorkerPolicy} onGroupLandPolicy={issueGroupLandPolicy} onGroupProduction={issueGroupProduction} hash={hash.current} onGroupMovement={issueGroupMovement} onGroupMovementPreview={reviewGroupMovement} onSelectionGroupCommand={issueSelectionGroup} onTheaterCommand={issueTheater} theaterFocus={theaterFocus} knownSelectedCell={selection.cell !== undefined && renderer.current?.isExplored(selection.cell) ? selection.cell : undefined} busy={ordersBusy} registry={registry} search={search} force={forceFilter} selection={selection} choose={setRegistry} setSearch={setSearch} setForce={setForceFilter} characters={() => openCharacters()} select={next => { mapFocusAfterWindow.current = true; select(next, true); setManagementWindow(undefined); }}/>}
       {managementWindow === 'orders' && <section className="inspector" aria-label="Selected entity orders"><button className="window-map-link" onClick={showMap}>Show on map</button><fieldset className="strategic-orders" disabled={ordersBusy}>{panes?.sidebar}</fieldset></section>}
-      {managementWindow === 'affairs' && <section data-testid="realm-affairs"><Crisis view={observation} busy={controlLocked} issue={command}/><TaxPolicy view={observation} busy={controlLocked} issue={command}/><Legitimacy view={observation}/><HearthEvents view={observation} busy={controlLocked} issue={command}/><FactionEncounters view={observation} busy={controlLocked} issue={command} stateHash={hash.current} review={reviewPeace}/><PublicProjects view={observation} locate={cell => { mapFocusAfterWindow.current = true; select({ cell }, true); setManagementWindow(undefined); }}/><SiegeLedger view={observation} locate={cell => { mapFocusAfterWindow.current = true; renderer.current?.focus(cell); setManagementWindow(undefined); }}/></section>}
+      {managementWindow === 'affairs' && <section data-testid="realm-affairs"><Crisis view={observation} busy={controlLocked} issue={command}/><TaxPolicy view={observation} busy={controlLocked} issue={command}/><Legitimacy view={observation}/><HearthEvents view={observation} busy={controlLocked} issue={command}/><FactionEncounters encounterFocusTargets view={observation} ownClients={ownClientOaths} busy={controlLocked} issue={command} stateHash={hash.current} review={reviewPeace} reviewBid={reviewBid}/><PublicProjects view={observation} locate={locateProject} reviewOath={ordersBusy ? undefined : reviewOath}/><SiegeLedger view={observation} locate={cell => { mapFocusAfterWindow.current = true; renderer.current?.focus(cell); setManagementWindow(undefined); }}/></section>}
       {managementWindow === 'journal' && <><RealmJournal view={observation} locate={cell => { mapFocusAfterWindow.current = true; select({ cell }, true); setManagementWindow(undefined); }}/><BattleHistory view={observation} replayId={battleTransfer?.packet.battleId} replay={() => { pauseWatch(); setManagementWindow(undefined); setBattleReview(true); }}/>{observation.victory && <button onClick={openChronicles}>Read campaign chronicles</button>}</>}
       {managementWindow === 'guide' && <section className="map-guide"><h3>Rule from the map</h3><p>Select a force, then choose <strong>Move on map</strong> and click a reachable hex or enemy. A distant destination opens a route review before any order is issued. Shift-click adds waypoints. Journeys pause when danger, another faction, or an event blocks them.</p><p>Click a settlement to build or recruit. Click its surrounding land to inspect yields, improve a tile, or grow its borders. All prices and restrictions come from the current campaign.</p><p>The floating buttons open your rosters, research, characters, diplomacy and journal. The bottom tray follows your selected army or town. Full orders provide the same controls in a larger window.</p><h3>Delegate across your realm</h3><p>Open the realm registry and check hearths or land armies to give them standing orders together. Hearth charters keep existing queued work and share the realm’s treasury. Open Charter templates after selecting hearths to save a named focus and coin ceiling in this browser. Recall fills the form; Apply charters issues the orders. Editing a template leaves existing charters unchanged.</p><p>Use Saved army groups or Saved hearth groups to name a selection and keep it with this campaign’s saves and exports. Choose a group, then Recall group to select its available members. Recall gives no orders; apply postings or charters separately. Updating a group replaces its membership with the current checks. Embarked armies stay in saved groups but cannot receive group postings until ashore.</p><p>Use Army orders in the army registry to find postings, waiting orders or paused patrols. Check the companies you want, then open Group patrols to pause, resume or remove their existing patrol policies together. These actions change future patrol assignments; active and interrupted travel routes remain unchanged. Refused and unaffected companies stay checked for review.</p><p>Use Settlement orders in the hearth registry to find empty production queues, hearths without charters or charters waiting on a reported limit. Counts follow your search and can overlap. A waiting charter may have finished every building or reached a deliberate budget limit. Existing queues come first, and a next-work candidate is not a guaranteed purchase from the shared treasury. Checked hearths remain selected across filters; review the outside-filter count before applying orders.</p><p>Open Production sequences in the hearth registry to arrange up to five projects. Choose saved hearths, then Apply production to append the list to each queue. Each accepted project costs its normal coin immediately, shared across the realm. Hearths are processed in stable ID order. A refusal stops only that hearth’s remaining list; accepted projects stay queued and paid. Review partial results before retrying. Personal production templates store reusable lists in this browser; Recall fills the form and gives no orders.</p><p>In the army registry, open Group travel to review a destination for the checked armies. Apply reviewed routes starts ordinary travel immediately; append a waypoint to extend existing journeys. Resume and cancel affect selected routes only. Existing standing postings remain and may send an army marching again after a journey ends or is canceled. Clear postings separately when you want direct orders only.</p><h3>Navigation &amp; shortcuts</h3><p>Drag to pan; scroll or ± to zoom. World overview fits the entire map. Arrow keys pan when the map is focused. Enter opens local actions. Escape closes the current window before clearing the map selection.</p><p><kbd>{armyKey.toUpperCase()}</kbd> next army · <kbd>{settlementKey.toUpperCase()}</kbd> next idle settlement · Shift + shortcut selects the previous entry. Active journeys, siege duty, embarked troops and stationary missions are skipped; interrupted routes still need review.</p><p>Change text size and key bindings in Campaign &amp; settings. Map click menus can be disabled; full orders and keyboard navigation remain available.</p><p>Supply is drawn as a pale outline over the ground your hearths and depots can feed. A force of three or more companies outside it loses strength every turn and rests badly. Contracted foreign supply shows last-known reach; inspect your army’s supply report for its current service. Hidden blockades may interrupt a contract without appearing on the map.</p><button aria-pressed={showSupply} data-testid="toggle-supply" onClick={() => setShowSupply(!showSupply)}>{showSupply ? 'Hide supply overlay' : 'Show supply overlay'}</button><button aria-pressed={mapOnly} onClick={() => setMapOnly(!mapOnly)}>{mapOnly ? 'Show command tray' : 'Hide command tray'}</button></section>}
     </CampaignWindow>}
     <footer className={'command-bar' + (battleActive && !showSetup ? ' battle-command-bar' : '')} ref={commandBar}>
-      {observation && !showSetup && !battleActive && !mapOnly && <div className="hud-selection" data-testid="current-selection"><FactionArt contentId="ui.banner" definitionId={realm?.definitionId} label="Selected realm banner" compact decorative/><div className="hud-selection-copy"><small>{army ? army.domain === 'naval' ? 'Selected fleet' : army.carrierId ? 'Embarked army' : 'Selected army' : settlement ? 'Selected settlement' : 'Your realm'}</small><strong>{army?.name ?? settlement?.name ?? 'Select a force or hearth'}</strong><span>{army ? `${army.formations.length} / ${army.formationCapacity} formations · ${army.strength} strength · ${army.movement} movement` : settlement ? `${settlement.population} people · ${settlement.queue.length} queued projects` : 'Explore the map or open a roster.'}</span><div className="hud-selection-actions"><button disabled={!army && !settlement && selection.cell === undefined} aria-haspopup="dialog" onClick={manageInPanel}>Show selected orders</button><button disabled={selection.cell === undefined} onClick={showMap}>Show on map</button></div></div></div>}
+      {observation && !showSetup && !battleActive && !mapOnly && <div className="hud-selection" data-testid="current-selection"><FactionArt contentId="ui.banner" definitionId={realm?.definitionId} label="Selected realm banner" compact decorative/><div className="hud-selection-copy">{settlement && clientPledge ? <button className="pledged-hearth-link" aria-label="Review Unification bid" aria-haspopup="dialog" onClick={() => openWindow('affairs', publicBidFocusId(clientPledge.bidId))}><small>Pledged hearth · View bid</small><strong>{settlement.name}</strong></button> : <><small>{army ? army.domain === 'naval' ? 'Selected fleet' : army.carrierId ? 'Embarked army' : 'Selected army' : settlement ? 'Selected settlement' : 'Your realm'}</small><strong>{army?.name ?? settlement?.name ?? 'Select a force or hearth'}</strong></>}<span>{foundingSite ? `${BIOME_NAMES[foundingSite.center.biome]} · ${yieldText(foundingSite.center.total)} from the hearth center per turn` : army ? `${army.formations.length} / ${army.formationCapacity} formations · ${army.strength} strength · ${army.movement} movement` : settlement ? `${settlement.population} people · ${settlement.queue.length} queued projects` : 'Explore the map or open a roster.'}</span><div className="hud-selection-actions">{army && foundingSite && <button className="primary" disabled={ordersBusy} aria-haspopup="dialog"
+        onClick={() => openMapActions(army.cell, undefined, army.id, 'founding', true)}>Found here</button>}<button disabled={!army && !settlement && selection.cell === undefined} aria-haspopup="dialog" onClick={manageInPanel}>Show selected orders</button><button disabled={selection.cell === undefined} onClick={showMap}>Show on map</button></div></div></div>}
       {observation && !showSetup && !battleActive && <section className="hud-next-actions" aria-label="Next-action navigation" data-testid="next-action-navigation">
+        {hearthDecision}
         <p className="field-help" data-testid="next-action-counts">{nextActions.armies.length} needing orders · {nextActions.settlements.length} idle settlements</p>
         <div><button disabled={navigationLocked || nextActions.armies.length === 0} aria-label="Previous army needing orders" title="Previous army needing orders" onClick={() => jumpToAction('army', -1)}>‹</button><button disabled={navigationLocked || nextActions.armies.length === 0} aria-label="Next army needing orders" aria-keyshortcuts={armyKey.toUpperCase()} onClick={() => jumpToAction('army')}>Next army <kbd>{armyKey.toUpperCase()}</kbd></button><button disabled={navigationLocked || nextActions.settlements.length === 0} aria-label="Previous idle settlement" title="Previous idle settlement" onClick={() => jumpToAction('settlement', -1)}>‹</button><button disabled={navigationLocked || nextActions.settlements.length === 0} aria-label="Next idle settlement" aria-keyshortcuts={settlementKey.toUpperCase()} onClick={() => jumpToAction('settlement')}>Next town <kbd>{settlementKey.toUpperCase()}</kbd></button></div>
         <p className="field-help" data-testid="household-counts">Labor: {unassignedHouseholds} unassigned household{unassignedHouseholds === 1 ? '' : 's'} · {nextActions.households.length} settlement{nextActions.households.length === 1 ? '' : 's'}</p>
         <div className="hud-household-actions"><button disabled={navigationLocked || nextActions.households.length === 0} aria-label="Previous settlement with unassigned households" title="Previous settlement with unassigned households" onClick={() => jumpToAction('household', -1)}>‹</button><button disabled={navigationLocked || nextActions.households.length === 0} aria-label="Next settlement with unassigned households" aria-haspopup="dialog" onClick={() => jumpToAction('household')}>Review households</button></div>
-        {actionCauses.length > 0 && <details className="hud-action-causes" data-testid="next-action-causes">
-          <summary>What wants a decision<span>{actionCauses.length} kind{actionCauses.length === 1 ? '' : 's'}</span></summary>
+        {(actionCauses.length > 0 || hearthDecision || clientPledge?.pivotal || nextPatronageOffer || expiringOath) && <details className={'hud-action-causes' + (actionCauses.length || clientPledge?.pivotal || nextPatronageOffer || expiringOath ? '' : ' event-only')} data-testid="next-action-causes">
+          <summary>What wants a decision<span>{nextHearthEvent && <b className="hearth-deadline">Before turn {nextHearthEvent.expiresTurn}</b>}
+            <span className="decision-count">{clientPledge?.pivotal ? 'Oath at stake' : nextPatronageOffer ? `Offer until turn ${nextPatronageOffer.expiresTurn}` : expiringOath ? `${expiringCount === 1 ? 'Oath ends' : 'Oaths end'} turn ${expiringOath.expiresTurn}` : `${actionCauses.length} kind${actionCauses.length === 1 ? '' : 's'}`}</span></span></summary>
+          {clientPledge?.pivotal && <button className="wide" aria-label="Review pivotal Unification bid" disabled={navigationLocked} onClick={event => openDecision(event.currentTarget, publicBidFocusId(clientPledge.bidId))}>Your oath holds up a rival’s Unification bid</button>}
+          {nextPatronageOffer && <button className="wide" aria-label={`Review patronage offer from ${offerPatron}`} disabled={navigationLocked} onClick={event => openDecision(event.currentTarget, nextPatronageOffer.id)}>Patronage from {offerPatron} · Answer before turn {nextPatronageOffer.expiresTurn}</button>}
+          {hearthDecision}
+          {expiringOath && <button className="wide" disabled={navigationLocked} aria-haspopup="dialog" onClick={event => openDecision(event.currentTarget, expiringOath.id)}>{expiryLabel}</button>}
           {actionCauses.map(group => <button key={`${group.kind}-${group.cause}`} className="wide" disabled={navigationLocked}
             onClick={() => jumpToAction(group.kind, 1, group.cause)}>{group.label}</button>)}
         </details>}
@@ -1061,7 +1134,7 @@ function App() {
       {observation && <div className="hud-end-turn">{(observation.battle || observation.pendingCapture) && <p id="battle-blocker" className="battle-blocker">{observation.pendingCapture ? 'Resolve the settlement capture before ending the turn.' : 'Resolve the pending battle before ending the turn.'}</p>}<div className="turn"><small>{(observation.epoch?.name ?? 'The age of fracture').replace(/^The /, '').toUpperCase()}</small><strong data-testid="turn-counter">Turn {observation.turn}</strong></div><button className="primary end-turn" aria-label="End turn" aria-describedby={observation.battle || observation.pendingCapture ? 'battle-blocker' : undefined} disabled={ordersBusy || showSetup} onClick={endTurn}>End turn <kbd>{turnKey.toUpperCase()}</kbd></button></div>}
       <div className={'feedback ' + (error ? 'error' : '')} data-testid="feedback" role={error ? 'alert' : 'status'} aria-live="polite"><span className="status-mark" aria-hidden="true">{error ? '!' : '◆'}</span>{busy && !generating ? 'Resolving… ' : ''}{feedback}</div>
     </footer>
-    {observation && progressionOpen && <CampaignProgression view={observation} developmentQuery={reviewDevelopment} stateHash={hash.current} queryEpoch={landEpoch} queryEnabled={!showSetup && !generating && !recoveryRequired} busy={controlLocked} issue={command} locate={cell => select({ cell }, true)} close={() => setProgressionOpen(false)}/>}
+    {observation && progressionOpen && <CampaignProgression view={observation} developmentQuery={reviewDevelopment} stateHash={hash.current} queryEpoch={landEpoch} queryEnabled={!showSetup && !generating && !recoveryRequired} busy={controlLocked} issue={command} locate={(cell, settlementId) => { if (settlementId) locateProject(cell, settlementId); else select({ cell }, true); }} reviewOath={ordersBusy ? undefined : reviewOath} reviewRealm={campaign.mode === 'player' && !ordersBusy ? id => focusAffairs(encounterFocusId(id)) : undefined} close={() => setProgressionOpen(false)}/>}
     {observation && characterContext && <CharacterRegistry view={observation} busy={controlLocked} working={busy} initialCharacterId={characterContext.characterId} initialArmyId={characterContext.armyId} feedback={feedback} error={error} issue={command} close={() => setCharacterContext(undefined)} locate={character => { mapFocusAfterWindow.current = true; closeMapActions(); setCharacterContext(undefined); setManagementWindow(undefined); const location = character.location; if (character.cell !== null) { setSearch(''); setForceFilter('all'); if (location) setRegistry(location.kind === 'army' ? 'armies' : 'settlements'); select({ cell: character.cell, ...(location?.kind === 'army' ? { armyId: location.armyId } : location?.kind === 'settlement' ? { settlementId: location.settlementId } : {}) }, true); } }}/>}
     {import.meta.env.DEV && <div className="art-dev-launch"><button onClick={() => { pauseWatch(); setArtLabOpen(true); }}>Art Lab</button><small>Development asset inspector</small></div>}
     {DevelopmentArtLab && artLabOpen && <Suspense fallback={<p role="status">Opening the development art inspector…</p>}><DevelopmentArtLab close={() => setArtLabOpen(false)}/></Suspense>}

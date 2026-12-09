@@ -1,0 +1,57 @@
+{
+  "runtime": "v26.14.0",
+  "cpu": "13th Gen Intel(R) Core(TM) i9-13900K",
+  "note": "Generated starts, every faction controlled by real AI, complete command/event/battle archives, true Prosperity victory. Short32/40faction scale runs are distinct from Standard/Epic4faction duration runs. Round time includes end-turn archive hashes but excludes disk saves, compression, rendering and final log generation. Complete replay and envelope restore verified.",
+  "measurements": [
+    {
+      "seed": 20260905,
+      "size": "tiny",
+      "pace": "short",
+      "factions": 4,
+      "victory": {
+        "path": "prosperity",
+        "factionId": "faction.reedbound_council",
+        "projectId": "project.134",
+        "settlementId": "settlement.10",
+        "turn": 53
+      },
+      "turns": 52,
+      "orders": 1002,
+      "events": 3161,
+      "battleReportsArchived": 11,
+      "rejected": 0,
+      "totalMs": 769.3318689999999,
+      "aiMs": 201.99808600000028,
+      "observationMs": 252.7444260000011,
+      "commandAndArchiveMs": 313.572452999996,
+      "winnerSettlements": 4,
+      "livingCharacters": 11,
+      "retainedMemorials": 0,
+      "characterActivity": {
+        "character_recruited": 11,
+        "character_assigned": 10,
+        "character_mission_started": 17,
+        "character_mission_progress": 17,
+        "character_mission_completed": 17,
+        "character_battle_experience": 12,
+        "character_promoted": 3,
+        "character_recovered": 1
+      },
+      "conquestNotifications": 0,
+      "averageRoundWithArchiveMs": 14.794843634615383,
+      "saveMs": 8.257659999999987,
+      "loadMs": 64.42875400000003,
+      "exportMs": 58.10572400000001,
+      "importMs": 58.869380999999976,
+      "compressedBytes": 94907,
+      "logMs": 36.965868999999884,
+      "replayMs": 243.53320899999994,
+      "saveBytes": 977589,
+      "technicalBytes": 1349228,
+      "historyBytes": 108738,
+      "chapters": 55,
+      "hash": "84baca42",
+      "heapMiB": 150
+    }
+  ]
+}

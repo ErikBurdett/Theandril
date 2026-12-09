@@ -1,0 +1,32 @@
+
+> theandril@0.1.0 test:campaigns /home/telephoneheater/Work/Theandril
+> vitest run --project campaigns
+
+
+ RUN  v4.1.11 /home/telephoneheater/Work/Theandril
+
+ ❯ |campaigns| packages/ai/src/contact.test.ts (3 tests | 1 failed) 37712ms
+     × standard / 12 seats makes player contact through legal bounded plans with save replay 22468ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |campaigns| packages/ai/src/contact.test.ts > generated large-map faction contact > standard / 12 seats makes player contact through legal bounded plans with save replay
+Error: Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ packages/ai/src/contact.test.ts:86:13
+     84|     ['standard', RECOMMENDED_FACTION_COUNTS.standard, 60],
+     85|     ['huge', RECOMMENDED_FACTION_COUNTS.huge, 60],
+     86|   ] as const)('%s / %i seats makes player contact through legal bounde…
+       |             ^
+     87|     const result = contactCampaign(size, count, limit);
+     88|     expect(result.firstContact.get(result.playerId), JSON.stringify(re…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 9 passed (10)
+      Tests  1 failed | 56 passed (57)
+   Start at  00:03:01
+   Duration  50.67s (transform 11.37s, setup 0ms, import 17.00s, tests 240.42s, environment 1ms)
+
+ ELIFECYCLE  Command failed with exit code 1.

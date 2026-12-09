@@ -9,7 +9,7 @@ import data from './improvement-geometry-data.json';
 
 const root = resolve(import.meta.dirname, '../../..');
 const catalog = parseRuntimeCatalog(JSON.parse(await readFile(resolve(root, 'assets/art/runtime/catalog.json'), 'utf8')));
-const assets = catalog.assets.filter(asset => asset.id.startsWith('improvement.') || asset.id.startsWith('building.') || asset.id.startsWith('resource.'));
+const assets = catalog.assets.filter(asset => /^(improvement|building|resource|landmark)\./.test(asset.id));
 
 describe('registered improvement and civic silhouettes', () => {
   it('measures exact approved/published frame unions and contains every visible pixel at a readable size', async () => {

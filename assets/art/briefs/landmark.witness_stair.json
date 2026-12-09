@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "landmark.witness_stair",
+  "type": "map-object",
+  "status": "BRIEF_READY",
+  "version": 1,
+  "nativeResolution": {
+    "width": 64,
+    "height": 64
+  },
+  "paletteId": "theandril-master-v1",
+  "contentIds": [
+    "landmark.witness_stair"
+  ],
+  "prompt": "An original Theandril strategy map prop on a fully transparent canvas. Imagine it already drawn as 48-pixel-tall, hand-clustered medieval dark-fantasy isometric pixel art with a crisp readable silhouette and broad deliberate steps in value. Three-quarter game perspective, viewing down at about 40 degrees from the southeast. Fully contained object with ample clear space on all sides. Palette: weathered grey-beige limestone, soot-dark local outlines, pale buff wear on northwest edges, subdued moss and peat. No human figures, labels, text, hex tile, border, icon background, halo, cast shadow outside its footprint or scenery beyond the object. Subtle upper-left light. No gradients. Large pixel clusters readable when tiny, selective broken edges. The Witness Stair is an OLD FLIGHT OF SEVEN BIG UNEVEN STONE STEPS cut directly into a compact, angular broken limestone outcrop, rising from the lower left foreground to the upper right. Strong silhouette, a low buttress on the right, one upright chipped oath stone at the landing with a simple incised abstract mark. Scant dry grass and dark fissures in rock. Steps are the clear focal point; nothing resembling a tower, archway or house. Airy 4:3 width to height footprint. Plain transparent background.",
+  "frames": [
+    {
+      "id": "landmark.witness_stair/idle/se/0",
+      "direction": "se",
+      "state": "idle",
+      "index": 0,
+      "durationMs": 250,
+      "pivot": [
+        32,
+        48
+      ],
+      "sourcePath": "assets/art/source/native/landmark.witness_stair/v1/idle-se-0.png"
+    }
+  ],
+  "animation": {
+    "states": {
+      "idle": {
+        "frames": 1,
+        "fps": 4,
+        "loop": false
+      }
+    }
+  },
+  "provenance": {
+    "provider": "codex-imagegen",
+    "model": "not-exposed-by-tool",
+    "promptHash": "74b3fd270eec5f25f01a1d329a50d4de2a38968808fe643174dd623c117ef7ff",
+    "sourceRefs": [
+      "assets/art/source/landmarks/landmark.witness_stair-v1.png",
+      "assets/art/source/landmarks/generation.json"
+    ],
+    "licenseNotes": [
+      "Original commissioned for Theandril using the built-in image generator with a text-only brief. Service terms apply."
+    ]
+  },
+  "createdAt": "2026-12-04T04:04:47.085Z",
+  "referenceHashes": [
+    "8e026f3f679864d97bbfd6a2baa518728b697a0a5fa3d1cbcd650d641983bbe5",
+    "1759b9de712e03813a9eea3e6bf12883980a98980a396b609e9fc45ea73c9c27"
+  ],
+  "processing": [
+    {
+      "tool": "theandril-landmark-extraction",
+      "version": "1",
+      "profile": "registered-map-prop-64",
+      "settingsHash": "5277650f21fbd7d70925a27269eb0044a585f0bb12d6cfe61dee8425301eec87",
+      "inputHash": "8e026f3f679864d97bbfd6a2baa518728b697a0a5fa3d1cbcd650d641983bbe5",
+      "outputHash": "3ef0aca119bc61c2d023204d05c833d4ee190421fd9ad848ba6e28d98b8ddf49"
+    }
+  ],
+  "validation": null,
+  "review": null,
+  "constraints": {
+    "transparentPadding": 2,
+    "maxColors": 64,
+    "binaryAlpha": true,
+    "logicalPixelSize": 1,
+    "maxPivotDrift": 0,
+    "maxBoundingBoxDrift": 0,
+    "requireMotion": false,
+    "terrain": "none"
+  }
+}

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { clientGoodsOf } from './clients';
 import { resourceById } from '@theandril/content';
-import type { CommandResult, DomainEvent, GameState, Observation } from './types';
+import type { CommandResult, DomainEvent, GameState, Observation, ObservedFactionIdentity } from './types';
 import { getObservation } from './simulation';
 import { atWar, warPair } from './warfare';
 import { rulesVersion } from './rules';
@@ -46,7 +46,13 @@ export type DiplomacyState = z.infer<typeof diplomacyStateSchema>;
 export type ObservedPeaceOffer = PeaceOffer & { acceptanceBlocker: string | null };
 /** Rules 60: the goods a client city-state sends its patron each turn, named for both parties. */
 export interface ObservedClientGoods { clientId: string; patronId: string; resourceId: string; name: string; amount: number }
-export type DiplomacyObservation = Omit<DiplomacyState, 'offers' | 'clientOffers'> & { offers: ObservedPeaceOffer[]; clientOffers: ObservedClientOffer[]; clientGoods?: ObservedClientGoods[] };
+export type DiplomacyObservation = Omit<DiplomacyState, 'offers' | 'clientOffers'> & {
+  offers: ObservedPeaceOffer[];
+  clientOffers: ObservedClientOffer[];
+  clientGoods?: ObservedClientGoods[];
+  /** A direct oath partner can present its banner even across unknown ground. */
+  patronageCounterparts?: ObservedFactionIdentity[];
+};
 export interface PeaceAssessment { band: 'likely' | 'uncertain' | 'unlikely'; reasons: string[]; objections: string[] }
 const fail = (error: string): CommandResult => ({ ok: false, error, events: [] });
 const same = (pair: [string, string], a: string, b: string): boolean => pair.includes(a) && pair.includes(b);
@@ -188,11 +194,21 @@ export function advanceDiplomacy(state: GameState): DomainEvent[] {
 }
 
 export function getDiplomacyObservation(state: GameState, factionId: string): DiplomacyObservation {
+  const clientOffers = state.diplomacy.clientOffers.filter(offer => offer.patronId === factionId || offer.clientId === factionId)
+    .map(offer => ({ ...offer, terms: { ...offer.terms }, acceptanceBlocker: clientAcceptanceBlocker(state, offer) }));
+  const counterparts = new Set<string>();
+  for (const records of [state.diplomacy.clients, clientOffers]) {
+    for (const record of records) {
+      if (record.clientId === factionId) counterparts.add(record.patronId);
+      else if (record.patronId === factionId) counterparts.add(record.clientId);
+    }
+  }
   return {
     // Patronage is a public oath; its offers are private until answered.
     clients: state.diplomacy.clients.map(bond => ({ ...bond, terms: { ...bond.terms } })),
-    clientOffers: state.diplomacy.clientOffers.filter(offer => offer.patronId === factionId || offer.clientId === factionId)
-      .map(offer => ({ ...offer, terms: { ...offer.terms }, acceptanceBlocker: clientAcceptanceBlocker(state, offer) })),
+    clientOffers,
+    ...(counterparts.size && rulesVersion(state) >= 22 ? { patronageCounterparts: state.factions.filter(faction => counterparts.has(faction.id))
+      .map(({ id, definitionId, name, color }) => ({ id, definitionId, name, color })) } : {}),
     offers: state.diplomacy.offers.filter(offer => offer.proposerId === factionId || offer.recipientId === factionId).map(offer => ({ ...offer, terms: { ...offer.terms }, acceptanceBlocker: paymentObjection(state, offer) })),
     treaties: state.diplomacy.treaties.filter(treaty => treaty.parties.includes(factionId)).map(treaty => ({ ...treaty, parties: [...treaty.parties], terms: { ...treaty.terms } })),
     relations: state.diplomacy.relations.filter(memory => memory.parties.includes(factionId)).map(memory => ({ ...memory, parties: [...memory.parties] })),

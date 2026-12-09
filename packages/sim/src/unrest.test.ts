@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CONTENT_HASH } from '@theandril/content';
+import { CONTENT_HASH, HEARTH_EVENT_ANSWER_TURNS } from '@theandril/content';
 import { applyCommand, deserializeGame, getObservation, serializeGame, settlementYields, stateHash, type GameCommand, type GameState } from './index';
 import { attunementCampaign } from '../../test-fixtures/src/victory-fixture';
 import { withRules } from './rules';
@@ -77,7 +77,7 @@ describe('rules 71: unrest in the hearths', () => {
     const loaded = deserializeGame(sealed);
     expect(loaded.unrest).toEqual([]);
     expect(stateHash(loaded)).toBe(stateHash(state));
-    expect(JSON.parse(serializeGame(loaded))).toMatchObject({ version: 82, contentHash: CONTENT_HASH });
+    expect(JSON.parse(serializeGame(loaded))).toMatchObject({ version: 83, contentHash: CONTENT_HASH });
     state.unrest = [{ settlementId: town.id, level: 3 }];
     expect(() => serializeGameForVersion(state, 70)).toThrow('unrest unavailable');
     expect(applyCommand(state, { type: 'endTurn', factionId: player })).toMatchObject({ ok: true });
@@ -117,11 +117,15 @@ describe('rules 71: unrest in the hearths', () => {
     // At a hundred the hearth returns to its founder with its people, buildings and land; the occupation ends, the lanes take ten and the unrest clears.
     state.unrest = [{ settlementId: townId, level: UNREST_RIOT - 1 }];
     const population = town.population, buildings = [...town.buildings], devastation = town.devastation, name = town.name;
+    const eventId = `event.${state.turn}.1`;
+    state.hearthEvents.pending.push({ id: eventId, factionId: player, settlementId: townId, templateId: 'event.bumper_harvest', turn: state.turn, expiresTurn: state.turn + HEARTH_EVENT_ANSWER_TURNS });
     const sealed = serializeGame(state);
     const round = issue(state, { type: 'endTurn', factionId: player });
     const restorations = round.events.filter(item => item.type === 'restoration');
     expect(restorations.map(item => item.factionId).sort()).toEqual([player, rival].sort());
     expect(restorations[0]!.message).toContain(`${name} rises for Reedbound Council`);
+    expect(round.events.filter(item => item.type === 'hearth_event_lapsed')).toEqual([expect.objectContaining({ factionId: player })]);
+    expect(state.hearthEvents.pending.some(item => item.id === eventId)).toBe(false);
     expect(round.events.some(item => item.type === 'riot')).toBe(false);
     expect(town).toMatchObject({ factionId: rival, founderFactionId: rival, buildings, devastation: Math.max(0, devastation - 5) + RIOT_DEVASTATION, occupationTurns: 0, queue: [] });
     expect(town.population).toBeGreaterThanOrEqual(population);
@@ -141,6 +145,6 @@ describe('rules 71: unrest in the hearths', () => {
     const v79 = serializeGameForVersion(state, 79);
     expect(JSON.parse(v79)).toMatchObject({ version: 79, contentHash: CONTENT_HASH });
     expect(stateHash(deserializeGame(v79))).toBe(stateHash(state));
-    expect(JSON.parse(serializeGame(deserializeGame(v79)))).toMatchObject({ version: 82 });
+    expect(JSON.parse(serializeGame(deserializeGame(v79)))).toMatchObject({ version: 83 });
   });
 });

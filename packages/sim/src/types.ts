@@ -32,11 +32,13 @@ import type { ObservedTaxes, TaxRecord } from './taxes';
 import type { ObservedUnrest, UnrestRecord } from './unrest';
 import type { ObservedLegitimacy } from './legitimacy';
 import type { MapShare, ObservedMapShare } from './map-sharing';
+import type { ObservedTrade, TradeState } from './trade';
 import type { FactionProgression, ProgressionObservation, Victory, VictoryProject } from './progression';
 import type { MovementRoute } from './movement';
 import type { Character, CharacterBattleSnapshot, CharacterAftermath, CharacterView, CharacterSummary, CharacterRecruitmentOption, CommanderAbilityOption } from './characters';
+import type { WarDeclarationForecast } from './warfare';
 import type { NavalArmyView, ProductionOption, TransportAftermath } from './naval';
-import type { LandState, LandObservation, LandCommand } from './territory';
+import type { LandState, LandObservation, LandCommand, FirstHearthSite } from './territory';
 import type { ArcaneResearchState, ArcaneResearchObservation } from './magic';
 import type { BattleAbilityState, BattleAbilityOption } from './battle-abilities';
 import type { BattleSceneSnapshot } from './combat/presentation';
@@ -72,6 +74,7 @@ export interface BattleDefense {
 
 /** Detached, derived roster summary; none of these aggregate values are canonical. */
 export interface ArmyView extends Army, NavalArmyView {
+  firstHearthSite?: FirstHearthSite;
   battleDefense?: BattleDefense;
   /** Rules 75: the doctrine the army draws up by and the unit names of its front rank. */
   doctrine: 'line' | 'shieldwall' | 'pikes' | 'skirmish' | 'wings';
@@ -294,6 +297,10 @@ export type GameCommand =
   | { type: 'performRite'; factionId: string; characterId: string; riteId: string }
   | { type: 'resolveHearthEvent'; factionId: string; eventId: string; choiceId: string }
   | { type: 'proposeAlliance'; factionId: string; targetFactionId: string; termTurns: number }
+  /** Rules 83: trade agreements between realms. */
+  | { type: 'proposeTrade'; factionId: string; targetFactionId: string }
+  | { type: 'respondTrade'; factionId: string; offerId: string; accept: boolean }
+  | { type: 'endTrade'; factionId: string; partnerId: string }
   | { type: 'respondAlliance'; factionId: string; offerId: string; accept: boolean }
   | { type: 'renounceAlliance'; factionId: string; allyId: string }
   | { type: 'endTurn'; factionId: string };
@@ -335,6 +342,8 @@ export interface GameState {
   taxes: TaxRecord[];
   /** Rules 71: the hearths with unrest and its level, by hearth. */
   unrest: UnrestRecord[];
+  /** Rules 83: the trade agreements between realms and the offers of them. */
+  trade: TradeState;
   /** Rules 72: the pairs of allies that shared maps and when, by pair. */
   mapShares: MapShare[];
   roads: RoadState;
@@ -372,6 +381,8 @@ export interface GameState {
   projects: VictoryProject[];
   victory: Victory | null;
 }
+
+export type ObservedFactionIdentity = Pick<FactionState, 'id' | 'definitionId' | 'name' | 'color'>;
 
 export interface Observation {
   /** Rules 35: observation-based siege establishment quotes are available. */
@@ -425,6 +436,8 @@ export interface Observation {
   legitimacy?: ObservedLegitimacy;
   /** Rules 72: for each ally, whether maps can be shared now and when they last were; absent under historical rules. */
   mapShares?: ObservedMapShare[];
+  /** Rules 83: every trade agreement, the realm's own offers with their blockers and what its hearths bring. */
+  trade?: ObservedTrade;
   arcaneSearchCoinCost: number;
   /** Public world-generation choice; legacy saves retain their original geography. */
   layout?: MapLayout;
@@ -447,13 +460,20 @@ export interface Observation {
   turn: number;
   factionId: string;
   factionCount: number;
-  factions: { id: string; definitionId: string; name: string; color: number }[];
+  factions: (ObservedFactionIdentity & {
+    /** Immediate diplomatic consequences for the observing realm. */
+    warDeclaration?: WarDeclarationForecast;
+    /** Distinct hearths attested by this observer's border reports whose centers are out of sight. */
+    rememberedHearths?: number;
+    /** The good this known city-state sends per paid tribute turn under these rules. */
+    patronageGood?: { resourceId: string; name: string; amount: number };
+  })[];
   treasury: number;
   knowledge: number;
   settlements: Settlement[];
   armies: ArmyView[];
   routes: MovementRoute[];
-  events: DomainEvent[];
+  events: (DomainEvent & { journalMessage?: string })[];
   cells: { cell: number; terrain: number; biome: number; waterDepth: number; fertility: number; visible: boolean; hydrology?: number; roadMask?: number; featureMask?: number; settlementId?: string | null; factionId?: string | null; improvementId?: string | null; resourceId?: string }[];
   width: number;
   height: number;

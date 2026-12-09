@@ -1,0 +1,11 @@
+
+Running 4 tests using 1 worker
+
+(node:21) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [gameplay] › tests/gameplay/campaign.spec.ts:21:1 › settle, grow, build, recruit, explore and resume the same campaign (6.4s)
+  ✓  2 [gameplay] › tests/gameplay/campaign.spec.ts:59:1 › compressed export/import and corrupt-save handling use the real controls (1.8s)
+  ✓  3 [gameplay] › tests/gameplay/first-hearth.spec.ts:6:1 › a caravan can scout or found from the map and assign its quoted first household plot at 1440px (2.9s)
+  ✓  4 [gameplay] › tests/gameplay/first-hearth.spec.ts:6:1 › a caravan can scout or found from the map and assign its quoted first household plot at 390px (2.6s)
+
+  4 passed (14.2s)

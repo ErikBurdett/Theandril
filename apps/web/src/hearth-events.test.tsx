@@ -13,6 +13,15 @@ function offered(): GameState {
 const render = (state: GameState) => renderToStaticMarkup(createElement(HearthEvents, { view: getObservation(state, state.turnOwnerId), busy: false, issue: () => { throw new Error('Rendering issued an order.'); } }));
 
 describe('hearth events panel (rules 46)', () => {
+  it('updates the default when the realm cannot afford the first answer', () => {
+    const state = offered();
+    state.hearthEvents.pending[0]!.templateId = 'event.kiln_fire';
+    const realm = state.factions.find(item => item.id === state.turnOwnerId)!;
+    realm.treasury = 29;
+    expect(render(state)).toContain('Current default: Let it burn out');
+    realm.treasury = 30;
+    expect(render(state)).toContain('Current default: Douse the works');
+  });
   it('names the hearth, tells the story, quotes every answer and renders nothing when there is no event', () => {
     const state = offered(), before = stateHash(state), html = render(state);
     expect(html).toContain('A heavy harvest');
@@ -21,7 +30,7 @@ describe('hearth events panel (rules 46)', () => {
     expect(html).toContain('aria-label="Sell the surplus: A heavy harvest at Glasswatch"');
     expect(html).toContain('+12 stored food');
     expect(html).toContain('+40 coin');
-    expect(html).toContain('fill the granary is taken');
+    expect(html).toContain('Current default: Fill the granary');
     expect(stateHash(state)).toBe(before);
     state.hearthEvents.pending = [];
     expect(render(state)).toBe('');

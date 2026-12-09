@@ -10,13 +10,13 @@ import { createDevelopmentState, developmentCommandSchema, chooseDevelopment, ge
 import { settlementGrowthFood, settlementFoodConsumption, foundingCoinCost, settlementCivicUpkeep, getGrowthObservation } from './growth-economy';
 import { z } from 'zod';
 import { accelerateRoad, accelerateRoadSchema, advanceRoads, emptyRoadState, observeRoads, reconcileRoads, roadMovementCost } from './roads';
-import { BUILDINGS, CITY_STATES, cityStatesForRules, FACTIONS, FACTION_ROSTERS, ROSTER_VERSION, UNIFICATION_VICTORY, UNITS, variantFactionColor, variantFactionName, campaignPaceSchema, factionRoster, rosterVersionSchema } from '@theandril/content';
+import { BUILDINGS, CITY_STATES, cityStatesForRules, FACTIONS, FACTION_ROSTERS, resourceById, ROSTER_VERSION, UNIFICATION_VICTORY, UNITS, variantFactionColor, variantFactionName, campaignPaceSchema, factionRoster, rosterVersionSchema } from '@theandril/content';
 import { GENERATOR_VERSION, MAP_TYPES, SeededRandom, generateWorld, isPassable, naturalFeatures, neighbors, type WorldLayout } from '@theandril/mapgen';
-import type { Army, CommandResult, DomainEvent, GameState, NewGameOptions, Observation, PhaseObserver, Settlement } from './types';
-import { cellsWithin, indexes, rebuildIndexes, updateSight, upgradeLandVisibility } from './visibility';
-import { cloneCampaignBattle, declareCampaignWar, resolveCampaignBattle, settleCampaignAbility, startCampaignBattle } from './warfare';
+import type { Army, CommandResult, DomainEvent, GameCommand, GameState, NewGameOptions, Observation, PhaseObserver, Settlement } from './types';
+import { armyInSight, cellsWithin, indexes, rebuildIndexes, updateSight, upgradeLandVisibility } from './visibility';
+import { cloneCampaignBattle, declareCampaignWar, forecastWarDeclaration, resolveCampaignBattle, settleCampaignAbility, startCampaignBattle } from './warfare';
 import { advanceDiplomacy, createDiplomacy, getDiplomacyObservation, peaceCommandSchemas, proposePeace, respondPeace } from './diplomacy';
-import { advanceClients, clientCommandSchemas, proposeClient, releaseClient, renounceClient, respondClient } from './clients';
+import { advanceClients, clientCommandSchemas, clientGoodsOf, patronageRefusalInJournal, proposeClient, releaseClient, renounceClient, respondClient } from './clients';
 import { arcaneSiteCommandSchemas, emptyArcaneSurveys, observeArcaneSites, searchArcane, SITE_SEARCH_COIN, emptyArcaneSearches, observeArcaneSearches, hasArcaneSearches } from './arcane-sites';
 import { advanceSieges, assaultSettlement, assertNoSubjectRule, besiegeSettlement, captureOutcomeSchema, captureOutcomeV38Schema, liftSettlementSiege, observeSieges, reconcileSieges, resolveSettlementCapture, subjectUnavailable } from './siege';
 import { advanceProgression, assertNoAttunement, chooseProgression, createFactionProgression, doctrineEffects, getProgressionObservation, progressionYields, reconcileProjects, startAttunement, startVictoryProject } from './progression';
@@ -33,7 +33,7 @@ import { factionStarts } from './faction-starts';
 import { MAX_EVENTS, MAX_FACTIONS } from './save';
 import { isCityState } from './seats';
 import { sortedExploredCells } from './canonical-cells';
-import { applyLandCommand, emptyLandState, getLandObservation, handleLandCapture, initializeSettlementLand, landCommandSchemas, landCommandV15Schemas, observeLandCell, refreshLandKnowledge, resolveLandTurn, settlementLandYield, type LandDetails } from './territory';
+import { applyLandCommand, emptyLandState, getLandObservation, firstHearthSite, handleLandCapture, initializeSettlementLand, landCommandSchemas, landCommandV15Schemas, observeLandCell, refreshLandKnowledge, resolveLandTurn, settlementLandYield, type LandDetails } from './territory';
 import { advanceCharacters, armyHasCharacterMission, assignCharacter, cancelCharacterMission, characterUpkeep, getCharacterObservation, observeCommanderAbilities, promoteCharacter, recruitCharacter, reconcileCharacterMissions, removeArmyCharacters, startCharacterMission, unassignCharacter, useCommanderAbility } from './characters';
 import { emptyArcaneResearch, observeArcaneResearch, researchArcane } from './magic';
 import { cedeSettlement, cessionCommandSchemas } from './cession';
@@ -51,6 +51,7 @@ import { advanceSalvage } from './salvage';
 import { observeLegitimacy } from './legitimacy';
 import { emptyMapShares, mapShareCommandSchemas, observeMapShares, shareMaps } from './map-sharing';
 import { deploymentCommandSchemas, setDeployment } from './deployment';
+import { advanceTrade, emptyTrade, endTrade, observeTrade, proposeTrade, respondTrade, tradeCommandSchemas } from './trade';
 import { advanceAlliances, allianceCommandSchemas, alliedPeace, emptyAlliances, observeAlliances, proposeAlliance, renounceAlliance, respondAlliance } from './alliances';
 import { observeLandmarks } from './landmarks';
 import { battleAbilityCommand, getBattleScene, observeBattleAbilities } from './battle-abilities';
@@ -155,7 +156,7 @@ const version46CommandSchema = z.discriminatedUnion('type', [...version40Command
 const version50CommandSchema = z.discriminatedUnion('type', [...version46CommandSchema.options, ...allianceCommandSchemas]);
 const version53CommandSchema = z.discriminatedUnion('type', [...version50CommandSchema.options, ...crisisCommandSchemas]);
 const version61CommandSchema = z.discriminatedUnion('type', [...version53CommandSchema.options, ...demandCommandSchemas]);
-export const commandSchema = z.discriminatedUnion('type', [...version61CommandSchema.options, ...relicCommandSchemas, ...officeCommandSchemas, ...hireCommandSchemas, ...taxCommandSchemas, ...mapShareCommandSchemas, ...deploymentCommandSchemas]);
+export const commandSchema = z.discriminatedUnion('type', [...version61CommandSchema.options, ...relicCommandSchemas, ...officeCommandSchemas, ...hireCommandSchemas, ...taxCommandSchemas, ...mapShareCommandSchemas, ...deploymentCommandSchemas, ...tradeCommandSchemas]);
 export const commandSchemaForVersion = (version: RulesVersion) => version === 4 ? legacyCommandSchema : version === 5 ? version5CommandSchema : version === 6 ? version6CommandSchema : version === 7 ? version7CommandSchema : version === 8 ? version8CommandSchema : version < 12 ? version11CommandSchema : version < 14 ? version13CommandSchema : version < 16 ? version15CommandSchema : version < 22 ? version21CommandSchema : version < 23 ? version22CommandSchema : version < 25 ? version23CommandSchema : version < 26 ? version25CommandSchema : version < 28 ? version26CommandSchema : version < 29 ? version28CommandSchema : version < 32 ? version31CommandSchema : version < 33 ? version32CommandSchema : version < 34 ? version33CommandSchema : version < 35 ? version34CommandSchema : version < 36 ? version35CommandSchema : version < 37 ? version36CommandSchema : version < 38 ? version37CommandSchema : version < 39 ? version38CommandSchema : version < 40 ? version39CommandSchema : version < 46 ? version40CommandSchema : version < 50 ? version46CommandSchema : commandSchema;
 
 /** Explicit deterministic upgrade for pre-territory snapshots and historical execution. */
@@ -204,7 +205,7 @@ const units = new Map(UNITS.map(item => [item.id, item]));
 
 export function createGame(options: NewGameOptions): GameState {
   const checked = z.object({
-    rulesVersion: z.union([z.literal(4), z.literal(5), z.literal(6), z.literal(7), z.literal(8), z.literal(9), z.literal(10), z.literal(11), z.literal(12), z.literal(13), z.literal(14), z.literal(15), z.literal(16), z.literal(17), z.literal(18), z.literal(19), z.literal(20), z.literal(21), z.literal(22), z.literal(23), z.literal(24), z.literal(25), z.literal(26), z.literal(27), z.literal(28), z.literal(29), z.literal(30), z.literal(31), z.literal(32), z.literal(33), z.literal(34), z.literal(35), z.literal(36), z.literal(37), z.literal(38), z.literal(39), z.literal(40), z.literal(41), z.literal(42), z.literal(43), z.literal(44), z.literal(45), z.literal(46), z.literal(47), z.literal(48), z.literal(49), z.literal(50), z.literal(51), z.literal(52), z.literal(53), z.literal(54), z.literal(55), z.literal(56), z.literal(57), z.literal(58), z.literal(59), z.literal(60), z.literal(61), z.literal(62), z.literal(63), z.literal(64), z.literal(65), z.literal(66), z.literal(67), z.literal(68), z.literal(69), z.literal(70), z.literal(71), z.literal(72), z.literal(73), z.literal(74), z.literal(75), z.literal(76), z.literal(77), z.literal(78), z.literal(79), z.literal(80), z.literal(81), z.literal(82)]).default(CURRENT_RULES),
+    rulesVersion: z.union([z.literal(4), z.literal(5), z.literal(6), z.literal(7), z.literal(8), z.literal(9), z.literal(10), z.literal(11), z.literal(12), z.literal(13), z.literal(14), z.literal(15), z.literal(16), z.literal(17), z.literal(18), z.literal(19), z.literal(20), z.literal(21), z.literal(22), z.literal(23), z.literal(24), z.literal(25), z.literal(26), z.literal(27), z.literal(28), z.literal(29), z.literal(30), z.literal(31), z.literal(32), z.literal(33), z.literal(34), z.literal(35), z.literal(36), z.literal(37), z.literal(38), z.literal(39), z.literal(40), z.literal(41), z.literal(42), z.literal(43), z.literal(44), z.literal(45), z.literal(46), z.literal(47), z.literal(48), z.literal(49), z.literal(50), z.literal(51), z.literal(52), z.literal(53), z.literal(54), z.literal(55), z.literal(56), z.literal(57), z.literal(58), z.literal(59), z.literal(60), z.literal(61), z.literal(62), z.literal(63), z.literal(64), z.literal(65), z.literal(66), z.literal(67), z.literal(68), z.literal(69), z.literal(70), z.literal(71), z.literal(72), z.literal(73), z.literal(74), z.literal(75), z.literal(76), z.literal(77), z.literal(78), z.literal(79), z.literal(80), z.literal(81), z.literal(82), z.literal(83)]).default(CURRENT_RULES),
     seed: z.number().int().min(0).max(0xffff_ffff),
     size: z.enum(['tiny', 'small', 'standard', 'huge', 'legendary']),
     factionCount: z.number().int().min(1).max(MAX_FACTIONS).default(4),
@@ -257,7 +258,7 @@ export function createGame(options: NewGameOptions): GameState {
   const state: GameState = {
     resources: createResources(world, selected.map(faction => faction.id), checked.rulesVersion >= 16 ? 1 : 0),
     development: createDevelopmentState(),
-    arcaneResearch: emptyArcaneResearch(selected.map(faction => faction.id)), arcaneSurveys: emptyArcaneSurveys(selected.map(faction => faction.id)), arcaneSearches: emptyArcaneSearches(selected.map(faction => faction.id)), wards: [], hearthEvents: emptyHearthEvents(), alliances: emptyAlliances(), crises: emptyCrises(), demands: emptyDemands(), relics: emptyRelics(), offices: emptyOffices(), hires: emptyHires(), taxes: emptyTaxes(), unrest: emptyUnrest(), mapShares: emptyMapShares(), charters: [], postings: [], musters: [], depots: [],
+    arcaneResearch: emptyArcaneResearch(selected.map(faction => faction.id)), arcaneSurveys: emptyArcaneSurveys(selected.map(faction => faction.id)), arcaneSearches: emptyArcaneSearches(selected.map(faction => faction.id)), wards: [], hearthEvents: emptyHearthEvents(), alliances: emptyAlliances(), crises: emptyCrises(), demands: emptyDemands(), relics: emptyRelics(), offices: emptyOffices(), hires: emptyHires(), taxes: emptyTaxes(), unrest: emptyUnrest(), mapShares: emptyMapShares(), trade: emptyTrade(), charters: [], postings: [], musters: [], depots: [],
     roads: emptyRoadState(selected.map(faction => faction.id)),
     rosterVersion: checked.rosterVersion,
     land: emptyLandState(selected.map(faction => faction.id), checked.rulesVersion),
@@ -446,6 +447,8 @@ function resolveTurn(state: GameState, emitted: DomainEvent[], observe: PhaseObs
   emitted.push(...advanceDiplomacy(state));
   emitted.push(...advanceClients(state));
   emitted.push(...advanceAlliances(state));
+  // Rules 83: the trade agreements pay their coin, and the ones at war or at term end.
+  emitted.push(...advanceTrade(state));
   observe('diplomacy', 'end');
   observe('progression', 'start');
   advanceProgression(state, emitted);
@@ -474,6 +477,17 @@ export function validateEndTurn(state: GameState, input: unknown): CommandResult
   return { ok: true, events: [] };
 }
 
+function strategicCommandBlocker(state: GameState, command?: GameCommand): string | null {
+  if (state.victory) return 'This campaign has ended in victory.';
+  if (state.pendingCapture && command?.type !== 'resolveCapture') return 'Resolve the settlement capture before issuing strategic commands.';
+  if (state.battle && command?.type !== 'battleOrder' && command?.type !== 'autoResolveBattle' && command?.type !== 'useCommanderAbility'
+    && command?.type !== 'useBattleAbility' && command?.type !== 'setBattleAbilityAuto') {
+    if (command?.type === 'endTurn') return validateEndTurn(state, command).error ?? null;
+    return 'Resolve the pending battle before issuing strategic commands.';
+  }
+  return null;
+}
+
 /** Every rejection occurs before any mutation. AI and players use this same boundary. */
 export function applyCommand(state: GameState, input: unknown, onPhase?: PhaseObserver, onBattle?: BattlePresentationObserver): CommandResult {
   const parsed = commandSchema.safeParse(input);
@@ -482,11 +496,8 @@ export function applyCommand(state: GameState, input: unknown, onPhase?: PhaseOb
   const faction = state.factions.find(item => item.id === command.factionId);
   if (!faction) return { ok: false, error: 'Unknown faction.', events: [] };
   const fail = (error: string): CommandResult => ({ ok: false, error, events: [] });
-  if (state.victory) return fail('This campaign has ended in victory.');
-  if (state.pendingCapture && command.type !== 'resolveCapture') return fail('Resolve the settlement capture before issuing strategic commands.');
-  if (state.battle && command.type !== 'battleOrder' && command.type !== 'autoResolveBattle' && command.type !== 'useCommanderAbility' && command.type !== 'useBattleAbility' && command.type !== 'setBattleAbilityAuto') {
-    return command.type === 'endTurn' ? validateEndTurn(state, command) : fail('Resolve the pending battle before issuing strategic commands.');
-  }
+  const blocked = strategicCommandBlocker(state, command);
+  if (blocked) return fail(blocked);
   const emitted: DomainEvent[] = [];
   // Rules 49: the age the world is in before this command; every age it enters by the command's end is announced with its facts.
   const ageBefore = epochIndex(state);
@@ -532,10 +543,8 @@ export function applyCommand(state: GameState, input: unknown, onPhase?: PhaseOb
     if (armyHasCharacterMission(state, army.id)) return fail('Cancel this army’s active character mission before founding a settlement.');
     const foundingFormation = army.formations.find(item => units.get(item.unitId)?.canFound);
     if (!foundingFormation || !armyCanFound(army)) return fail('Only a hearth caravan can found a settlement.');
-    if (army.movement < 1) return fail('The caravan has no movement remaining this turn.');
-    if (!isPassable(state.world.terrain[army.cell] ?? 0)) return fail('This terrain cannot support a settlement.');
-    if (cellsWithin(state, army.cell, 2).some(cell => index.settlements.has(cell))) return fail('Found settlements at least three hexes apart.');
-    if (rulesVersion(state) >= 9 && observeLandCell(state, faction.id, army.cell).settlementId) return fail('This tile already belongs to a settlement.');
+    const siteBlocker = foundingGroundBlocker(state, army);
+    if (siteBlocker) return fail(siteBlocker);
     if (Object.values(state.settlements).some(item => item.factionId === faction.id && item.name === command.name)) return fail('Your faction already has a settlement with that name.');
     const foundingCost = foundingCoinCost(Object.values(state.settlements).filter(town => town.factionId === faction.id).length, rulesVersion(state));
     if (faction.treasury < foundingCost) return fail(`Founding this hearth requires ${foundingCost} coin.`);
@@ -724,6 +733,11 @@ export function applyCommand(state: GameState, input: unknown, onPhase?: PhaseOb
       : command.type === 'respondAlliance' ? respondAlliance(state, faction.id, command.offerId, command.accept) : renounceAlliance(state, faction.id, command.allyId);
     if (!result.ok) return result;
     emitted.push(...result.events);
+  } else if (command.type === 'proposeTrade' || command.type === 'respondTrade' || command.type === 'endTrade') {
+    const result = command.type === 'proposeTrade' ? proposeTrade(state, faction.id, command.targetFactionId)
+      : command.type === 'respondTrade' ? respondTrade(state, faction.id, command.offerId, command.accept) : endTrade(state, faction.id, command.partnerId);
+    if (!result.ok) return result;
+    emitted.push(...result.events);
   } else if (command.type === 'cedeSettlement') {
     const result = cedeSettlement(state, faction.id, command.settlementId, command.recipientFactionId, emitted);
     if (!result.ok) return result;
@@ -788,7 +802,15 @@ export function applyCommand(state: GameState, input: unknown, onPhase?: PhaseOb
   return { ok: true, events: emitted.map(event => ({ ...event })), ...(diagnostics.length ? { diagnostics } : {}) };
 }
 
-export interface ObservationOptions { landDetails?: LandDetails; developmentCandidates?: boolean }
+function foundingGroundBlocker(state: GameState, army: Army, visible?: { has(cell: number): boolean }): string | null {
+  if (army.movement < 1) return 'The caravan has no movement remaining this turn.';
+  if (!isPassable(state.world.terrain[army.cell] ?? 0)) return 'This terrain cannot support a settlement.';
+  const occupied = indexes(state).settlements;
+  if (cellsWithin(state, army.cell, 2).some(cell => (!visible || visible.has(cell)) && occupied.has(cell))) return 'Found settlements at least three hexes apart.';
+  if (rulesVersion(state) >= 9 && observeLandCell(state, army.factionId, army.cell).settlementId) return 'This tile already belongs to a settlement.';
+  return null;
+}
+export interface ObservationOptions { landDetails?: LandDetails; developmentCandidates?: boolean; firstHearthSites?: boolean; journalMessages?: boolean; warDeclarations?: boolean }
 
 /** Natural features of a generated cell; authored test worlds whose terrain and
  * depth disagree show none rather than failing the whole observation. */
@@ -797,6 +819,26 @@ function featuresInSight(world: GameState['world'], cell: number): number {
   if ((terrain === 0) === (depth === 0) || terrain > 4 || depth > 2) return 0;
   return naturalFeatures(world, cell);
 }
+
+/** Count each reported hearth once. A visible town or conflicting records of
+ * the same hearth take it out of the unconfirmed count for both banners. */
+function observedBorders(memory: GameState['land']['known'][string] | undefined, settlements: Settlement[], observer: string) {
+  const counts = new Map<string, number>();
+  const owners = new Map<string, string | null>(settlements.map(town => [town.id, null]));
+  for (const land of Object.values(memory ?? {})) {
+    if (!land.factionId) continue;
+    if (!counts.has(land.factionId)) counts.set(land.factionId, 0);
+    if (!land.settlementId) continue;
+    const owner = owners.get(land.settlementId);
+    if (owner === undefined) owners.set(land.settlementId, land.factionId);
+    else if (owner !== null && owner !== land.factionId) owners.set(land.settlementId, null);
+  }
+  for (const owner of owners.values()) {
+    if (owner !== null && owner !== observer) counts.set(owner, counts.get(owner)! + 1);
+  }
+  return counts;
+}
+
 export function getObservation(state: GameState, factionId: string, options: ObservationOptions = {}): Observation {
   const faction = state.factions.find(item => item.id === factionId);
   if (!faction) throw new Error('Unknown observation faction');
@@ -805,14 +847,19 @@ export function getObservation(state: GameState, factionId: string, options: Obs
   // Computed once: the same reach answers every army's supply and draws the map.
   const supplyReach = suppliedCells(state, factionId);
   const compareId = (a: { id: string }, b: { id: string }): number => a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
-  const armies = Object.values(state.armies).filter(army => army.factionId === factionId || !state.transports[army.id] && visible.has(army.cell)).sort(compareId);
+  const armies = Object.values(state.armies).filter(army => army.factionId === factionId || armyInSight(state, visible, army)).sort(compareId);
   const settlements = Object.values(state.settlements).filter(settlement => settlement.factionId === factionId || visible.has(settlement.cell)).sort(compareId);
+  const quoteFirstHearth = modern && options.firstHearthSites && !settlements.some(town => town.factionId === factionId);
   const knownFactions = new Set([factionId, ...armies.map(army => army.factionId), ...settlements.map(settlement => settlement.factionId)]);
+  // Snapshot direct contact before adding land memories, diplomatic and public identities.
+  const warContacts = options.warDeclarations ? new Set(knownFactions) : undefined;
+  const strategicBlocker = strategicCommandBlocker(state);
   const supplyAccess = rulesVersion(state) >= 34 ? observeSupplyAccess(state, factionId) : undefined;
   if (supplyAccess) for (const record of [...supplyAccess.offers, ...supplyAccess.agreements]) { knownFactions.add(record.buyerId); knownFactions.add(record.providerId); }
   // A witnessed border identifies its public culture even when the town center
   // has not been reached. Last-seen ownership never reveals its current changes.
-  for (const land of Object.values(state.land.known[factionId] ?? {})) if (land.factionId) knownFactions.add(land.factionId);
+  const borders = observedBorders(knownLand, settlements, factionId);
+  for (const id of borders.keys()) knownFactions.add(id);
   const wars = state.wars.filter(pair => pair.includes(factionId)).map(pair => pair[0] === factionId ? pair[1] : pair[0]).sort();
   const diplomacy = getDiplomacyObservation(state, factionId);
   for (const relation of diplomacy.relations) for (const party of relation.parties) knownFactions.add(party);
@@ -822,19 +869,40 @@ export function getObservation(state: GameState, factionId: string, options: Obs
   for (const enemy of wars) knownFactions.add(enemy);
   for (const project of state.projects) knownFactions.add(project.factionId);
   const involved = (battle: { attackerFactionId: string; defenderFactionId: string }): boolean => battle.attackerFactionId === factionId || battle.defenderFactionId === factionId;
+  const events: Observation['events'] = [];
+  for (let index = 0; index < state.events.length; index++) {
+    const notice = state.events[index]!;
+    if (notice.factionId !== factionId) continue;
+    const journalMessage = options.journalMessages && notice.type === 'client_refused' ? patronageRefusalInJournal(state, index) : undefined;
+    events.push(journalMessage ? { ...notice, journalMessage } : { ...notice });
+  }
   return {
     ...(rulesVersion(state) >= 16 ? { resources: resourceObservation(state, factionId), development: getDevelopmentObservation(state, factionId, undefined, options.developmentCandidates ?? true), growth: getGrowthObservation(state, factionId) } : {}),
     battleScene: state.battle && involved(state.battle) ? getBattleScene(state, state.battle) : null,
     battleAbilities: observeBattleAbilities(state, factionId), arcaneResearch: observeArcaneResearch(state, factionId),
     arcaneSites: observeArcaneSites(state, factionId), ...(rulesVersion(state) >= 39 ? { arcaneSearches: observeArcaneSearches(state, factionId) } : {}),
-    ...(rulesVersion(state) >= 40 ? { wards: observeWards(state, factionId), rites: observeRites(state, factionId) } : {}), ...(rulesVersion(state) >= 46 ? { hearthEvents: observeHearthEvents(state, factionId) } : {}), ...(rulesVersion(state) >= 49 ? { epoch: observeEpoch(state) } : {}), ...(rulesVersion(state) >= 50 ? { alliances: observeAlliances(state, factionId) } : {}), ...(rulesVersion(state) >= 51 ? { landmarks: observeLandmarks(state, factionId) } : {}), ...(rulesVersion(state) >= 53 ? { crisis: observeCrisis(state, factionId) } : {}), ...(rulesVersion(state) >= 61 ? { tribute: observeDemands(state, factionId) } : {}), ...(rulesVersion(state) >= 63 ? { relics: observeRelics(state, factionId) } : {}), ...(rulesVersion(state) >= 65 ? { offices: observeOffices(state, factionId) } : {}), ...(rulesVersion(state) >= 68 ? { hires: observeHires(state, factionId) } : {}), ...(rulesVersion(state) >= 70 ? { tax: observeTaxes(state, factionId) } : {}), ...(rulesVersion(state) >= 71 ? { unrest: observeUnrest(state, factionId) } : {}), ...(rulesVersion(state) >= 82 ? { legitimacy: observeLegitimacy(state, factionId) } : {}), ...(rulesVersion(state) >= 72 ? { mapShares: observeMapShares(state, factionId) } : {}), arcaneSearchCoinCost: SITE_SEARCH_COIN,
+    ...(rulesVersion(state) >= 40 ? { wards: observeWards(state, factionId), rites: observeRites(state, factionId) } : {}), ...(rulesVersion(state) >= 46 ? { hearthEvents: observeHearthEvents(state, factionId) } : {}), ...(rulesVersion(state) >= 49 ? { epoch: observeEpoch(state) } : {}), ...(rulesVersion(state) >= 50 ? { alliances: observeAlliances(state, factionId) } : {}), ...(rulesVersion(state) >= 51 ? { landmarks: observeLandmarks(state, factionId) } : {}), ...(rulesVersion(state) >= 53 ? { crisis: observeCrisis(state, factionId) } : {}), ...(rulesVersion(state) >= 61 ? { tribute: observeDemands(state, factionId) } : {}), ...(rulesVersion(state) >= 63 ? { relics: observeRelics(state, factionId) } : {}), ...(rulesVersion(state) >= 65 ? { offices: observeOffices(state, factionId) } : {}), ...(rulesVersion(state) >= 68 ? { hires: observeHires(state, factionId) } : {}), ...(rulesVersion(state) >= 70 ? { tax: observeTaxes(state, factionId) } : {}), ...(rulesVersion(state) >= 71 ? { unrest: observeUnrest(state, factionId) } : {}), ...(rulesVersion(state) >= 82 ? { legitimacy: observeLegitimacy(state, factionId) } : {}), ...(rulesVersion(state) >= 83 ? { trade: observeTrade(state, factionId) } : {}), ...(rulesVersion(state) >= 72 ? { mapShares: observeMapShares(state, factionId) } : {}), arcaneSearchCoinCost: SITE_SEARCH_COIN,
     roads: observeRoads(state, factionId),
     layout: state.world.layout,
     land: getLandObservation(state, factionId, visible, options.landDetails),
     turn: state.turn, factionId, factionCount: state.factions.length, pace: state.pace,
-    factions: state.factions.filter(item => knownFactions.has(item.id)).map(item => ({ id: item.id, definitionId: item.definitionId, name: item.name, color: item.color })),
+    factions: state.factions.filter(item => knownFactions.has(item.id)).map(({ id, definitionId, name, color }) => {
+      const rememberedHearths = borders.get(id);
+      const identity = { id, definitionId, name, color,
+        ...(warContacts && id !== factionId ? { warDeclaration: forecastWarDeclaration(state, factionId, id, warContacts.has(id), strategicBlocker) } : {}),
+        ...(rememberedHearths && rulesVersion(state) >= 22 ? { rememberedHearths } : {}) };
+      const trade = clientGoodsOf(state, id);
+      if (!trade) return identity;
+      const patronageGood = { resourceId: trade.resourceId, name: resourceById.get(trade.resourceId)?.name ?? trade.resourceId, amount: trade.amount };
+      return { ...identity, patronageGood };
+    }),
     treasury: faction.treasury, knowledge: faction.knowledge,
-    armies: armies.map(army => ({ ...getArmyView(state, army), ...(state.transports[army.id] ? { movementBlocker: carriedArmyBlocker(state, army.id), canFound: false, canAttack: false, maxMovement: 0 } : {}), ...(army.factionId === factionId ? {} : { commander: null, agents: [], movementBlocker: null, reorganizationBlocker: null,
+    armies: armies.map(army => ({ ...getArmyView(state, army),
+      ...(quoteFirstHearth && army.factionId === factionId && visible.has(army.cell) && !state.transports[army.id] && armyCanFound(army) ? {
+        firstHearthSite: firstHearthSite(state, factionId, army.cell, visible, armyHasCharacterMission(state, army.id)
+          ? 'Cancel this army’s active character mission before founding a settlement.' : foundingGroundBlocker(state, army, visible)),
+      } : {}),
+      ...(state.transports[army.id] ? { movementBlocker: carriedArmyBlocker(state, army.id), canFound: false, canAttack: false, maxMovement: 0 } : {}), ...(army.factionId === factionId ? {} : { commander: null, agents: [], movementBlocker: null, reorganizationBlocker: null,
       doctrine: 'line', frontRank: [], formationCapacity: Math.max(12, army.formations.length), overCommand: false, commandBlocker: null, capacityReason: 'Foreign command organization is private.', splitFormationLimit: 0, mergeOptions: [], mergeOptionsTruncated: false,
       cargo: [], transportUsed: 0, carrierId: null, canEnterDeepWater: false, embarkOptions: [], disembarkOptions: [], transportOptionsTruncated: false }) })),
     productionOptions: observeProductionOptions(state, factionId),
@@ -846,9 +914,7 @@ export function getObservation(state: GameState, factionId: string, options: Obs
     ...(rulesVersion(state) >= 36 ? { workerPolicies: observeWorkerPolicies(state, factionId) } : {}),
     ...(rulesVersion(state) >= 35 ? {
       patrols: observePatrols(state, factionId), siegeEstablishment: true as const,
-      strategicCommandBlocker: state.victory ? 'This campaign has ended in victory.'
-        : state.pendingCapture ? 'Resolve the settlement capture before issuing strategic commands.'
-          : state.battle ? 'Resolve the pending battle before issuing strategic commands.' : null,
+      strategicCommandBlocker: strategicBlocker,
     } : {}),
     postings: observePostings(state, factionId),
     musters: state.musters.filter(muster => muster.factionId === factionId),
@@ -859,7 +925,7 @@ export function getObservation(state: GameState, factionId: string, options: Obs
     ...getCharacterObservation(state, factionId), commanderAbilities: observeCommanderAbilities(state, factionId),
     routes: Object.values(state.routes).filter(route => state.armies[route.armyId]?.factionId === factionId).sort((a, b) => a.armyId < b.armyId ? -1 : 1).map(route => ({ ...route, path: [...route.path], waypoints: [...route.waypoints], knownHostileIds: [...route.knownHostileIds] })),
     settlements: settlements.map(settlement => ({ ...settlement, buildings: [...settlement.buildings].sort(), food: settlement.factionId === factionId ? settlement.food : 0, queue: settlement.factionId === factionId ? settlement.queue.map(item => ({ ...item })) : [] })),
-    events: state.events.filter(event => event.factionId === factionId).map(event => ({ ...event })),
+    events,
     cells: sortedExploredCells(state.explored[factionId] ?? []).map(cell => {
       const known = knownLand?.[cell], resourceId = modern ? state.resources.deposits[cell] : undefined;
       // Build one detached object without spreading several temporary objects per

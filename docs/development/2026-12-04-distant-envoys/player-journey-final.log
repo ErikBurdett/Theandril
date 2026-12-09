@@ -1,0 +1,140 @@
+
+Running 10 tests using 1 worker
+
+(node:20) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [gameplay] › tests/gameplay/city-states-ii.spec.ts:10:1 › a standard campaign seats city-states of the second roster and Realm affairs names one (2.3s)
+  ✘   2 [gameplay] › tests/gameplay/diplomacy.spec.ts:15:1 › review a funded peace package, receive AI acceptance, and restore the binding treaty (5.7s)
+(node:264) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   3 [gameplay] › tests/gameplay/diplomacy.spec.ts:55:1 › a human can accept an incoming proposal and receive its actual payment (2.1s)
+  ✘   4 [gameplay] › tests/gameplay/diplomacy.spec.ts:70:1 › an unfundable incoming offer explains its blocker and remains rejectable (45.1s)
+(node:511) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   5 [gameplay] › tests/gameplay/diplomacy.spec.ts:87:1 › a realm offers patronage, sees the oath it made and can release it (37.0s)
+(node:698) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   6 [gameplay] › tests/gameplay/diplomacy.spec.ts:115:1 › a city-state quotes its trade good while the player negotiates an oath (1.6s)
+  ✓   7 [gameplay] › tests/gameplay/diplomacy.spec.ts:137:1 › an accepted oath is visible to both realms, refuses war and survives a save (2.7s)
+  ✓   8 [gameplay] › tests/gameplay/remembered-hearths.spec.ts:17:3 › send an envoy to Cinder March from a border report at 1440px (6.1s)
+  ✓   9 [gameplay] › tests/gameplay/remembered-hearths.spec.ts:17:3 › send an envoy to Ossary from a border report at 390px (6.6s)
+  ✓  10 [gameplay] › tests/gameplay/remembered-hearths.spec.ts:76:1 › sighting a hearth distinguishes it from the other hearths in border reports (2.6s)
+
+
+  1) [gameplay] › tests/gameplay/diplomacy.spec.ts:15:1 › review a funded peace package, receive AI acceptance, and restore the binding treaty 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByTestId('feedback')
+    Expected substring: "Imported campaign"
+    Received string:    "◆A world of broken oaths awaits a new beginning."
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByTestId('feedback') with timeout 5000ms
+      - waiting for getByTestId('feedback')
+        - locator resolved to <div role="status" class="feedback " aria-live="polite" data-testid="feedback">…</div>
+        - unexpected value "◆Resolving… A world of broken oaths awaits a new beginning."
+        - waiting for navigation to finish...
+        - navigated to "http://127.0.0.1:4173/"
+        11 × locator resolved to <div role="status" class="feedback " aria-live="polite" data-testid="feedback">…</div>
+           - unexpected value "◆A world of broken oaths awaits a new beginning."
+
+
+      10 |   await page.goto('/');
+      11 |   await page.locator('input[type=file]').setInputFiles({ name: 'peace-at-the-ford.theandril', mimeType: 'application/gzip', buffer: Buffer.from(await exportSave(serializeGame(state))) });
+    > 12 |   await expect(page.getByTestId('feedback')).toContainText('Imported campaign');
+         |                                              ^
+      13 | }
+      14 |
+      15 | test('review a funded peace package, receive AI acceptance, and restore the binding treaty', async ({ page }, testInfo) => {
+        at importCampaign (/home/telephoneheater/Work/Theandril/tests/gameplay/diplomacy.spec.ts:12:46)
+        at /home/telephoneheater/Work/Theandril/tests/gameplay/diplomacy.spec.ts:18:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/theandril-envoy-ui-final/diplomacy-review-a-funded--14539--restore-the-binding-treaty-gameplay/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../tmp/theandril-envoy-ui-final/diplomacy-review-a-funded--14539--restore-the-binding-treaty-gameplay/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/theandril-envoy-ui-final/diplomacy-review-a-funded--14539--restore-the-binding-treaty-gameplay/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/theandril-envoy-ui-final/diplomacy-review-a-funded--14539--restore-the-binding-treaty-gameplay/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [gameplay] › tests/gameplay/diplomacy.spec.ts:70:1 › an unfundable incoming offer explains its blocker and remains rejectable 
+
+    Test timeout of 45000ms exceeded.
+
+    Error: locator.setInputFiles: Test timeout of 45000ms exceeded.
+    Call log:
+      - waiting for locator('input[type=file]')
+
+
+       9 | async function importCampaign(page: Page, state: GameState): Promise<void> {
+      10 |   await page.goto('/');
+    > 11 |   await page.locator('input[type=file]').setInputFiles({ name: 'peace-at-the-ford.theandril', mimeType: 'application/gzip', buffer: Buffer.from(await exportSave(serializeGame(state))) });
+         |   ^
+      12 |   await expect(page.getByTestId('feedback')).toContainText('Imported campaign');
+      13 | }
+      14 |
+        at importCampaign (/home/telephoneheater/Work/Theandril/tests/gameplay/diplomacy.spec.ts:11:3)
+        at /home/telephoneheater/Work/Theandril/tests/gameplay/diplomacy.spec.ts:78:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/theandril-envoy-ui-final/diplomacy-an-unfundable-in-da111-cker-and-remains-rejectable-gameplay/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../tmp/theandril-envoy-ui-final/diplomacy-an-unfundable-in-da111-cker-and-remains-rejectable-gameplay/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/theandril-envoy-ui-final/diplomacy-an-unfundable-in-da111-cker-and-remains-rejectable-gameplay/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/theandril-envoy-ui-final/diplomacy-an-unfundable-in-da111-cker-and-remains-rejectable-gameplay/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [gameplay] › tests/gameplay/diplomacy.spec.ts:87:1 › a realm offers patronage, sees the oath it made and can release it 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "The requested module '/@fs/home/telephoneheater/Work/Theandril/packages/sim/src/index.ts?t=1796373737031' does not provide an export named 'describePatronageRefusal'",
+    + ]
+
+      110 |   await page.getByRole('button', { name: 'Send offer', exact: true }).click();
+      111 |   await expect.poll(() => page.evaluate(() => window.__THEANDRIL__?.getSummary()?.diplomacy.clientOffers.length)).toBe(1);
+    > 112 |   expect(errors).toEqual([]);
+          |                  ^
+      113 | });
+      114 |
+      115 | test('a city-state quotes its trade good while the player negotiates an oath', async ({ page }) => {
+        at /home/telephoneheater/Work/Theandril/tests/gameplay/diplomacy.spec.ts:112:18
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/theandril-envoy-ui-final/diplomacy-a-realm-offers-p-88dba--it-made-and-can-release-it-gameplay/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../tmp/theandril-envoy-ui-final/diplomacy-a-realm-offers-p-88dba--it-made-and-can-release-it-gameplay/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/theandril-envoy-ui-final/diplomacy-a-realm-offers-p-88dba--it-made-and-can-release-it-gameplay/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/theandril-envoy-ui-final/diplomacy-a-realm-offers-p-88dba--it-made-and-can-release-it-gameplay/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    [gameplay] › tests/gameplay/diplomacy.spec.ts:15:1 › review a funded peace package, receive AI acceptance, and restore the binding treaty 
+    [gameplay] › tests/gameplay/diplomacy.spec.ts:70:1 › an unfundable incoming offer explains its blocker and remains rejectable 
+    [gameplay] › tests/gameplay/diplomacy.spec.ts:87:1 › a realm offers patronage, sees the oath it made and can release it 
+  7 passed (1.9m)

@@ -1,0 +1,54 @@
+# Where Theandril stands as a game · December 3, 2026
+
+## Prompt
+
+Update the understanding of the Theandril 4X on this machine and assess where it stands, how it could look more beautiful in the same style, and how it could become more fun to play.
+
+## Delivered
+
+Theandril is a playable single-player 4X about what a realm will spend, promise or risk to keep its hearths. Its best campaigns already generate stories worth retelling. In one earlier Epic campaign, Glass Tide took back a hearth on a magical seam on turn 246, committed to its victory working around turn 353, then lost the hearth to Iron Covenant on turn 373. Saltwind won by Prosperity six turns later. That is a design benchmark. A player following that frontier should be able to see what is at stake while there is still time to act. [Campaign trace](../2026-10-31-ai-seam-column/README.md)
+
+### The public game and the local checkout
+
+| Area | Current evidence | Implication |
+| --- | --- | --- |
+| Campaign | 24 authored major cultures, 48 named city-states across four kinds, 24 landmark kinds and 150 hearth-event templates. Seeded maps, armies and fleets, tactical battles, client oaths, crises, save/replay and three victory paths already work in bounded scenarios. | There is enough material to make the first hour distinctive and the late game politically interesting. [Game catalogue](../../../apps/web/src/updates/library.ts) · [City-states](../2026-11-01-city-state-kinds/README.md) · [Events](../2026-11-01-hearth-events-viii/README.md) |
+| Release | The last verified gameplay deployment is November 1, commit 07c58b6, rules/save 82. The primary checkout is at the subsequent evidence commit e3f3931. Six of 23 roadmap items are complete, fourteen in progress, three pending. All fifteen release gates are open. | Online campaigns, sustained giant-map performance, broader magic and progression, and integrated human campaign proof remain material work. The published catalogue lists 154 delivered and 49 remaining editorial points. DH-041 tracks the different tracker denominator. [Public readback](../2026-11-01-publication-ai-surveys-first/readback/readback.json) · [Release criteria](../../../DEFINITION_OF_DONE.md) |
+| Local trade | Rules/save 83 has 30-turn agreements, coin payments, UI and an AI buyer. The AI accepts any legal offer. Focused trade journeys passed in its retained packet. A fresh run reproduced seven failures involving historical save shapes carrying an unexpected trade field. | Resolve the compatibility evidence for ACT-61 before treating trade as a publication candidate. Genuine archived saves and synthetic historical fixtures answer different questions. [Trade design and journeys](../2026-11-01-trade/README.md) · [Fresh focused run](../2026-12-03-player-review/focused-unit.log) |
+
+### The opening I played
+
+I started the published Ashen Compact campaign at 1440 × 900 on seed 20260905, using Standard, Continents, 12 major realms and the default eight city-states. The lit canvas wagon sits at the centre of a small patch of familiar land. The game already has a clear visual subject. The setup describes the Compact's extra food on worked temperate grassland, and the selected hex has fertility 75. But the bottom instruction still asks me to select a caravan that is already selected. Its full orders give founding, a 24-coin survey and a 40-coin depot substantial space before I own a home. I founded Emberwatch, queued a Root cellar and advanced through turn five. The journal recorded completion on turn three. Emberwatch had two people by turn five. [Turn-one screenshot](../2026-12-03-player-review/ashen-opening.png) · [Founding and land controls](../../../apps/web/src/map-management.tsx)
+
+### Where I would invest
+
+1. **Make the first hearth a choice of site.** On the selected caravan, offer founding directly with the actual cost, the culture's applicable worked-land bonus and the consequence of settling this turn. Keep the Wayfinder available to inspect another visible site. After founding, carry that same tile into the first household assignment and show its contribution. Let an experienced player start with the recommended settings in one action. On a fresh seed, ask a first-time player where they settled, what they gained and what they gave up. A fast click alone establishes little. [Opening journey](../../../tests/gameplay/campaign.spec.ts) · [Faction affinities](../../../apps/web/src/land.tsx)
+2. **Give discovery two unmistakable silhouettes.** The Witness Stair grants one coin and three knowledge on worked ground. The Drowned Causeway grants two food and two coin. Their stories and yields are in the inspector, yet neither has dedicated map art. Draw a worn flight of pale steps cut into a hill and a broken line of paving entering the tide. Use the current palette, upper-left light and hard pixel edges. Reveal them through existing exploration. At ordinary zoom, can someone spot them, remember which was which and explain why they changed their route? If that works, give the four city-state kinds distinct rooflines or harbor profiles so a traveler can recognize a prospective neighbor. This advances ACT-29. [Landmark definitions](../../../packages/content/src/landmarks.ts) · [Runtime artwork](../../../apps/web/public/art/catalog.json) · [Visual standard](../../../ART_STYLE_STANDARD.md)
+3. **Give a mature realm one pressing decision it can act on.** Group orders, defensive theaters and settlement charters already handle much routine work. Within “What wants a decision,” theaters come first and most other groups sort by count. One company losing strength can sit behind many companies with movement left. A hearth event’s expiry and default answer are available inside Realm affairs. Lead with the concrete consequence and time remaining, with a direct jump to the affected place or decision. Use the existing two-war fixture and see whether a player finds and resolves a supply loss or an expiring decision while the rest of the realm keeps its orders. [Attention ordering](../../../apps/web/src/next-action.ts) · [Event choices](../../../apps/web/src/hearth-events.tsx) · [Large-realm journey](../../../tests/gameplay/empire-delegation.spec.ts)
+4. **Give the player a reason to care who profits.** Across three seeds and three paces on twelve-realm standard maps, rules 82 produced eight Prosperity victories and one Attunement. Local rules 83 produced nine Prosperity victories. The headline finishing turns (Standard, Long, Epic) were 199, 307, 402 on 82 and 222, 299, 378 on 83. A good trade experiment would give one road or harbor connection a named good and a partner who might win sooner if enriched. A good political experiment would put a rival's already-public Unification bid on the map at a client hearth whose withdrawal could overturn it. In both, observe whether the player can name a reason to intervene and whether the intervention changes the outcome. Record bids launched, contested and interrupted alongside wins and turns. [Deployed headline](../2026-11-01-ai-surveys-first/pacing-after.json) · [Additional seeds](../2026-11-01-ai-surveys-first/pacing-seeds.json) · [Local trade headline](../2026-11-01-trade/pacing-after.json) · [Additional trade seeds](../2026-11-01-trade/pacing-seeds.json) · [Current bid controls](../../../apps/web/src/progression.tsx)
+
+### Art direction after the first two landmarks
+
+The current 545 approved assets and 1,427 frames give the game a material vocabulary worth keeping. The campaign map and battlefield need different kinds of attention. [Art status](../../art/ART_IMPLEMENTATION_STATUS.md)
+
+- **Hearths.** At population twelve, ten copies of one orange-lit Ashen village surround four distinct civic buildings. Give the houses a few related domestic shapes, such as a low patched roof, a wood yard and a shared court. Reserve the brightest ember for the seat. Keep civic buildings tied to completed construction and the far-zoom heraldry intact. [Mature hearth at normal zoom](../../art/reviews/slice26/mature-hearth-normal.png) · [Close view and construction evidence](../../art/reviews/slice26/README.md)
+- **Geography.** In the Huge archipelago capture, rows of pale waves and repeated white peaks draw the eye while the river through the pass is easy to miss. Concentrate foam at visible shores and simplify distant peaks so the river is legible as a route. Judge the result on a real map with fog and faction borders at ordinary zoom. [Archipelago capture](../2026-10-29-full-gameplay/rerun3-results/geography-performance-Huge-a6da1-n-overview-and-restored-fog/huge-archipelago-rivers-near.png)
+- **Battle.** Five deployments are available, including cavalry wings. The AI keeps the line. Let a mounted opponent choose wings when its composition warrants them, and let the player read the formation when scouting permits. A visible change of silhouette would give the player a reason to reconsider their own deployment. Then use subdued ground marks keyed to the actual battlefield terrain to give the formations a place to stand. [Deployment limits](../2026-11-01-wings/README.md) · [Battle capture](../../art/reviews/battle-units/runtime/land/roles-live-impact.png)
+
+## Changed
+
+Added this local review, its index entry, a fresh screenshot of the published opening and verification logs. Game design proposals remain suggestions.
+
+## Verified
+
+Compared the SHA-256 of the served game HTML, roadmap HTML, game JS, game CSS and simulation worker to the November publication manifest. All five matched. Used an isolated Chromium profile for the live opening. Read the two pacing datasets, the art catalogue, retained screenshots and the relevant simulation and UI code. Independently reran the two unit files identified in the local trade packet. Seven failed and 25 passed. [Publication manifest](../2026-11-01-publication-ai-surveys-first/readback/readback.json) · [Focused unit log](../2026-12-03-player-review/focused-unit.log)
+
+The checkout passed typecheck, lint and an uncached production build. The full unit project reproduced the same seven failures with 2,384 tests passing. [Full unit run](../2026-12-03-player-review/unit.log) · [Uncached build](../2026-12-03-player-review/build.log)
+
+## Caveats
+
+The live play sample covers one culture, seed and opening. The full-campaign evidence comes from recorded AI play. Enjoyment, accessibility for new players and late-game fatigue need human observation. The historical-fixture failures do not establish loss of a genuine player save.
+
+## Follow-ups
+
+First resolve the disposition of the local trade slice. For the next player-facing milestone, pair the founding decision with the two landmark silhouettes and test the opening with people unfamiliar with Theandril. Use the mature-realm attention and contested-victory scenarios as the next playtests. The existing 1.0 roadmap remains the release plan.

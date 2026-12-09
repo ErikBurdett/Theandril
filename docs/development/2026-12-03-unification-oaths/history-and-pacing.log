@@ -1,0 +1,24 @@
+
+ RUN  v4.1.11 /home/telephoneheater/Work/Theandril
+
+ ❯ |unit| tests/tooling/unification-pacing.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/tooling/unification-pacing.test.ts [ tests/tooling/unification-pacing.test.ts ]
+Error: Cannot find package '@theandril/sim' imported from /home/telephoneheater/Work/Theandril/tests/tooling/unification-pacing.test.ts
+ ❯ tests/tooling/unification-pacing.test.ts:2:1
+      1| import { expect, test } from 'vitest';
+      2| import { applyCommand, type GameCommand } from '@theandril/sim';
+       | ^
+      3| import { patronageCampaign } from '../../packages/test-fixtures/src/vi…
+      4| import { trackUnificationBids } from '../../scripts/unification-pacing…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  5 passed (5)
+   Start at  22:39:12
+   Duration  1.16s (transform 601ms, setup 0ms, import 758ms, tests 332ms, environment 0ms)
+

@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "id": "landmark.drowned_causeway",
+  "type": "map-object",
+  "status": "APPROVED",
+  "version": 2,
+  "nativeResolution": {
+    "width": 64,
+    "height": 64
+  },
+  "paletteId": "theandril-master-v1",
+  "contentIds": [
+    "landmark.drowned_causeway"
+  ],
+  "prompt": "One isolated Theandril medieval dark-fantasy isometric pixel-art map prop. The Drowned Causeway. It must read crisply when only 34 pixels wide. Seen from high above, from southeast. Compose a broad, compact, low rectangular ruin of tide-washed Roman-sized paving flagstones, approximately three stones WIDE and four stones LONG total, NOT a thin line of stepping stones. The whole old road is rectangular in plan, with a large irregular breach separating a nearer intact section with a jagged end from its further detached end. Near and far sections are equal width, no vanishing point. From lower left foreground to upper right background. One low surviving leaning square-cut curb stone at its shoulder. Broad smooth COOL PALE SALT-GREY top faces, dark navy blue wet cracks, muted olive weed and one tiny dull turquoise ripple in the breach. Keep flagstones large, angular, staggered, make the smooth broad planes fill most of the silhouette. Texture is expressed as clusters. Make a 1.45:1 wide:high silhouette (including the water). Thin cyan wash connected solely to the breach, avoid a solid rectangle/pool or surrounding land. Match restrained weathered original pixel-art strategy props with hard edges, light from top left. Entire object inside image with 15% transparent padding all around. Transparent PNG. No background, floor tile, hex, tower, arch, stair, labels, UI or human figures. Limit opaque palette to about 12 broadly distinct colors. No tiny scattered fragments, thin dotted line, noise, AA, glossy effects or heavy outline.",
+  "frames": [
+    {
+      "id": "landmark.drowned_causeway/idle/se/0",
+      "direction": "se",
+      "state": "idle",
+      "index": 0,
+      "durationMs": 250,
+      "pivot": [
+        32,
+        48
+      ],
+      "sourcePath": "assets/art/approved/landmark.drowned_causeway/4deeb281c7ca981f4b0cfd7b55ab2eb01eaba0bf2a333d55307bf4fa5ce7bc3e/frame-0.png"
+    }
+  ],
+  "animation": {
+    "states": {
+      "idle": {
+        "frames": 1,
+        "fps": 4,
+        "loop": false
+      }
+    }
+  },
+  "provenance": {
+    "provider": "codex-imagegen",
+    "model": "not-exposed-by-tool",
+    "promptHash": "cbb363960191effc687d46dfd5e2e3c3834a85e1ac21ff788f4092af4abb2ce0",
+    "sourceRefs": [
+      "assets/art/source/landmarks/landmark.drowned_causeway-v2.png",
+      "assets/art/source/landmarks/revisions.json"
+    ],
+    "licenseNotes": [
+      "Original commissioned for Theandril using the built-in image generator with a text-only brief. Service terms apply."
+    ]
+  },
+  "createdAt": "2026-12-04T04:09:16.992Z",
+  "referenceHashes": [
+    "fe3d5335dd5e8da8c8e9e023b888e5ba2339d0acb34a8a88b63d5f01bb6074f8",
+    "daa65d5c632104c5a92f571940187e0a254f80b49e81c471d77fe07791b88be6"
+  ],
+  "processing": [
+    {
+      "tool": "theandril-landmark-extraction",
+      "version": "1",
+      "profile": "registered-map-prop-64",
+      "settingsHash": "020f9753495e800776f1636e7ebb930b8668c9527a9abfe2fc5d45030313ebc8",
+      "inputHash": "fe3d5335dd5e8da8c8e9e023b888e5ba2339d0acb34a8a88b63d5f01bb6074f8",
+      "outputHash": "d059a7b5d14c806a9ad09d9a1a5ebdd14f0066eddef96ca869ee111aa523a009"
+    },
+    {
+      "tool": "theandril-grid-enlarge",
+      "version": "1",
+      "profile": "nearest-4x",
+      "settingsHash": "923ad9e54011c5b01ca2f9aa71e27257ed5e176c71a398f8838be07c1b58c9dc",
+      "inputHash": "d059a7b5d14c806a9ad09d9a1a5ebdd14f0066eddef96ca869ee111aa523a009",
+      "outputHash": "59289186b7c40bb67d149a748b559eb38f33c174eec71a0e2ae22f9b14704200"
+    },
+    {
+      "tool": "spritefusion-pixel-snapper",
+      "version": "spritefusion-pixel-snapper 1.0.0",
+      "profile": "fixed-palette-pixel4",
+      "settingsHash": "f1bbe64771c9612a7a1d9af1e75176c7b283577b04b45b3861184a0d79d3ff76",
+      "inputHash": "59289186b7c40bb67d149a748b559eb38f33c174eec71a0e2ae22f9b14704200",
+      "outputHash": "c030a94aba3f736736b5545f25e2c9cea4f444474eced54665f67c174493adcd"
+    },
+    {
+      "tool": "theandril-native-normalize",
+      "version": "1",
+      "profile": "nearest-alpha128",
+      "settingsHash": "5fe3aeb340ad0f40a33aecd8e411385c85a37e82596d3ea2e0dfb56646a00d2f",
+      "inputHash": "60d158712c82417efbbdc63e726c9a22b5b5bdc496d0e71105e8ce2b39881d2f",
+      "outputHash": "e93adff26ea5f08bd23bf46f37e085cee9070762d5c2dadec5e3d6be1b7e4d99"
+    },
+    {
+      "tool": "aseprite",
+      "version": "Aseprite 1.3.18.6-x64",
+      "profile": "aseprite-unit-64",
+      "settingsHash": "1f8e7d4996d6e96bc6a8980090cabade2738d9174ab5f6b46cc5eb2c7a8b8144",
+      "inputHash": "06e7e64eb5f269f305d31426abd7954c8e23c43616e57fd55e121ece633556e7",
+      "outputHash": "102670096dd4d0f035f444d980985621a43f8d8db68ddd6508331061a4d8882d"
+    },
+    {
+      "tool": "aseprite",
+      "version": "Aseprite 1.3.18.6-x64",
+      "profile": "aseprite-unit-64",
+      "settingsHash": "0446919e012517df12b483913ac1629827ab6fb67d51fdc580cf7aef5dc25e26",
+      "inputHash": "8c8f08cbb929b61cd9b14eeffaff3b5b4af97ea101cc83ea27a6ce4fa7733667",
+      "outputHash": "4728b19353c0bc4df9df5b25852b609ae3a704277aae9ddbc92d42a8c408bf60"
+    }
+  ],
+  "validation": {
+    "score": 100,
+    "passed": true,
+    "reportPath": "assets/art/reports/landmark.drowned_causeway.approved.json"
+  },
+  "review": {
+    "reviewer": "Codex art review",
+    "reviewedAt": "2026-12-04T04:11:19.312Z",
+    "notes": "Two broad diagonally aligned salt-grey paving sections retain their seam divisions, raised curb and broken blue-green middle at native size. Lower profile and cool plane read distinctly from the Stair.\nReviewed candidate 4deeb281c7ca981f4b0cfd7b55ab2eb01eaba0bf2a333d55307bf4fa5ce7bc3e; byte-identical frames and evidence retained in the approved source directory.",
+    "evidencePaths": [
+      "assets/art/reviews/e2126afab1eeab3969da585853ef53833fca98d5ceee7e37e0b4f4110378b691.png"
+    ],
+    "inputHash": "a61dafad948468170130aff611f202b5eb2f033395b126c4b91c604144ffd3c6"
+  },
+  "constraints": {
+    "transparentPadding": 2,
+    "maxColors": 64,
+    "binaryAlpha": true,
+    "logicalPixelSize": 1,
+    "maxPivotDrift": 0,
+    "maxBoundingBoxDrift": 0,
+    "requireMotion": false,
+    "terrain": "none"
+  }
+}

@@ -6,6 +6,7 @@ import type { WorldRenderer } from '@theandril/render';
 import { ArmyComposition } from './army';
 import { ArmyCharacters, CharacterAppointments } from './characters';
 import { FactionArt, MapArt } from './faction-art';
+import { FoundingForm } from './founding';
 import { SettlementLand } from './land';
 import { MovementOrders, type MapMovement, type MapSelection } from './movement';
 import { FleetProvisions, NavalTransport, SettlementProduction } from './naval';
@@ -46,12 +47,8 @@ export function managementPanes({ view, selection, movement, busy, name, setName
   const supply = army && view.supply.find(item => item.armyId === army.id);
   const armyOfficers = army && <ArmyCharacters army={army} open={characterId => openCharacters(characterId, army.id)}/>;
   const transport = army && <NavalTransport key={`transport-${army.id}`} army={army} view={view} busy={busy} issue={issue} selectArmy={chooseArmy}/>;
-  const founding = army?.canFound && <form className="found-form" onSubmit={event => { event.preventDefault(); issue({ type: 'found', factionId, armyId: army.id, name }); }}>
-    <label>Settlement name<input value={name} maxLength={40} required onChange={event => setName(event.target.value)}/></label>
-    <p className="field-help">One caravan formation becomes a settlement here. Any escorts remain, spend their remaining movement, and pause their travel order.</p>
-    {view.growth && <p className="field-help">Founding supplies: {view.growth.founding.coinCost} coin · realm upkeep rises by {view.growth.founding.additionalUpkeep} coin / turn. {view.growth.founding.blocker}</p>}
-    <button className="primary wide" type="submit" disabled={busy || view.growth?.founding.canAfford === false}>Found settlement</button>
-  </form>;
+  const founding = army?.canFound && <FoundingForm army={army} growth={view.growth} name={name} setName={setName} busy={busy}
+    found={() => issue({ type: 'found', factionId, armyId: army.id, name })}/>;
   // Rules 23: any company can pay to survey the ground it stands on for an arcane
   // seam. The button states the price and why a survey is refused.
   const surveyBlocker = army && (army.movement <= 0 ? 'This company has already spent its movement this turn.'

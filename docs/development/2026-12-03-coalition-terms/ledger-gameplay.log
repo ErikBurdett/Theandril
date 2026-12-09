@@ -1,0 +1,13 @@
+
+Running 6 tests using 1 worker
+
+(node:20) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [gameplay] › tests/gameplay/coalition-terms.spec.ts:48:3 › a patron reviews expiring oaths and releases one client at 1440px (3.9s)
+  ✓  2 [gameplay] › tests/gameplay/coalition-terms.spec.ts:48:3 › a patron reviews expiring oaths and releases one client at 390px (2.7s)
+  ✓  3 [gameplay] › tests/gameplay/coalition-terms.spec.ts:100:1 › the three-turn expiry warning opens on time (2.0s)
+  ✓  4 [gameplay] › tests/gameplay/coalition-terms.spec.ts:111:1 › watch can inspect an oath without being prompted to release it (1.9s)
+  ✓  5 [gameplay] › tests/gameplay/guarantee.spec.ts:16:1 › read the guarantee a patron owes its client in Realm affairs and the journal (2.3s)
+  ✓  6 [gameplay] › tests/gameplay/guarantee.spec.ts:44:1 › read the goods a client city-state sends in Realm affairs (2.2s)
+
+  6 passed (15.8s)

@@ -1,0 +1,28 @@
+
+Running 19 tests using 1 worker
+
+(node:20) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [gameplay] › tests/gameplay/chronicles.spec.ts:116:1 › a human researches, adopts distinct policies, starts a public project and reads an honestly partial imported history (3.3s)
+  ✓   2 [gameplay] › tests/gameplay/city-states-ii.spec.ts:10:1 › a standard campaign seats city-states of the second roster and Realm affairs names one (2.1s)
+  ✓   3 [gameplay] › tests/gameplay/diplomacy.spec.ts:15:1 › review a funded peace package, receive AI acceptance, and restore the binding treaty (3.7s)
+  ✓   4 [gameplay] › tests/gameplay/diplomacy.spec.ts:55:1 › a human can accept an incoming proposal and receive its actual payment (1.5s)
+  ✓   5 [gameplay] › tests/gameplay/diplomacy.spec.ts:70:1 › an unfundable incoming offer explains its blocker and remains rejectable (1.4s)
+  ✓   6 [gameplay] › tests/gameplay/diplomacy.spec.ts:87:1 › a realm offers patronage, sees the oath it made and can release it (1.7s)
+  ✓   7 [gameplay] › tests/gameplay/diplomacy.spec.ts:115:1 › a city-state quotes its trade good while the player negotiates an oath (1.4s)
+  ✓   8 [gameplay] › tests/gameplay/diplomacy.spec.ts:137:1 › an accepted oath is visible to both realms, refuses war and survives a save (2.6s)
+  ✓   9 [gameplay] › tests/gameplay/remembered-hearths.spec.ts:17:3 › send an envoy to Cinder March from a border report at 1440px (5.8s)
+  ✓  10 [gameplay] › tests/gameplay/remembered-hearths.spec.ts:17:3 › send an envoy to Ossary from a border report at 390px (6.5s)
+  ✓  11 [gameplay] › tests/gameplay/remembered-hearths.spec.ts:76:1 › sighting a hearth distinguishes it from the other hearths in border reports (2.4s)
+  ✓  12 [gameplay] › tests/gameplay/unification-oaths.spec.ts:51:3 › a client can find its pledged seat and withdraw its decisive oath at 1440px (4.5s)
+  ✓  13 [gameplay] › tests/gameplay/unification-oaths.spec.ts:51:3 › a client can find its pledged seat and withdraw its decisive oath at 390px (3.1s)
+  ✓  14 [gameplay] › tests/gameplay/unification-oaths.spec.ts:116:1 › keeping that same oath lets the rival win at the round’s close (2.0s)
+  ✓  15 [gameplay] › tests/gameplay/unification-oaths.spec.ts:133:3 › Accept an oath before a public bid and see whose hearths back it (1.6s)
+  ✓  16 [gameplay] › tests/gameplay/unification-oaths.spec.ts:133:3 › Refuse an oath before a public bid and see whose hearths back it (1.6s)
+  ✓  17 [gameplay] › tests/gameplay/unification-oaths.spec.ts:168:1 › an incoming oath links to an existing public bid before consent (1.6s)
+  ✓  18 [gameplay] › tests/gameplay/unification-oaths.spec.ts:183:1 › answer and renounce an oath from a known envoy whose realm is still beyond sight (1.8s)
+(node:1266) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  19 [scale] › tests/gameplay/chronicles.spec.ts:8:1 › AI watch plays a whole generated campaign, survives a save, and binds both complete chronicles at victory @scale (21.8s)
+
+  19 passed (1.2m)

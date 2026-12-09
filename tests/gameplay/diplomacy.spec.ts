@@ -1,8 +1,10 @@
 import { closeManagement, openRealmAffairs } from './ui-navigation';
 import { expect, test, type Page } from '@playwright/test';
-import { applyCommand, serializeGame, type GameState } from '@theandril/sim';
+import { applyCommand, createGame, serializeGame, type GameState } from '@theandril/sim';
+import { CITY_STATE_TRADE, resourceById } from '@theandril/content';
 import { exportSave } from '@theandril/persistence';
 import { borderBattleCampaign } from '../../packages/test-fixtures/src/combat-fixture';
+import { refreshAuthoredSight } from '../../packages/test-fixtures/src/authored-land';
 
 async function importCampaign(page: Page, state: GameState): Promise<void> {
   await page.goto('/');
@@ -97,12 +99,39 @@ test('a realm offers patronage, sees the oath it made and can release it', async
   await page.getByLabel('Term in turns', { exact: true }).fill('20');
   // Every part of the bargain is stated before it is sent.
   await expect(page.getByTestId('patronage-builder')).toContainText('You pay 40 coin on acceptance');
-  await expect(page.getByTestId('patronage-builder')).toContainText('6 coin each turn for 20 turns');
+  await expect(page.getByTestId('tribute-schedule')).toContainText('19 payments of 6 coin before expiry, 114 coin in all');
+  await expect(page.getByTestId('tribute-schedule')).toContainText('gain 74 coin');
+  await page.getByLabel('Term in turns', { exact: true }).fill('40');
+  await page.getByLabel('Tribute each turn', { exact: true }).fill('3');
+  await expect(page.getByTestId('tribute-schedule')).toContainText('39 payments of 3 coin before expiry, 117 coin in all');
+  await expect(page.getByTestId('tribute-schedule')).toContainText('gain 77 coin');
   await expect(page.getByTestId('patronage-builder')).toContainText('unification bid');
   await page.screenshot({ path: testInfo.outputPath('patronage-offer.png'), fullPage: true });
   await page.getByRole('button', { name: 'Send offer', exact: true }).click();
   await expect.poll(() => page.evaluate(() => window.__THEANDRIL__?.getSummary()?.diplomacy.clientOffers.length)).toBe(1);
   expect(errors).toEqual([]);
+});
+
+test('a city-state quotes its trade good while the player negotiates an oath', async ({ page }) => {
+  const state = createGame({ seed: 74, size: 'tiny', factionCount: 4, cityStateCount: 1, pace: 'short', generatorVersion: 4 });
+  const city = state.factions.find(faction => faction.id.startsWith('citystate.'))!;
+  const offering = CITY_STATE_TRADE.find(entry => entry.cityStateId === city.id)!;
+  const good = resourceById.get(offering.resourceId)!.name;
+  const armies = Object.values(state.armies);
+  armies.find(army => army.factionId === state.turnOwnerId)!.cell = armies.find(army => army.factionId === city.id)!.cell + 1;
+  refreshAuthoredSight(state);
+  await importCampaign(page, state);
+  const affairs = await openRealmAffairs(page);
+  await affairs.getByRole('button', { name: `Offer patronage to ${city.name}`, exact: true }).click();
+  const builder = affairs.getByTestId('patronage-builder');
+  const quote = builder.getByTestId('tribute-schedule');
+  await expect(quote).toContainText(`Each paid turn brings ${offering.amount} ${good}, up to ${19 * offering.amount}`);
+  await builder.getByLabel('Tribute each turn', { exact: true }).fill('0');
+  await builder.getByLabel('Term in turns', { exact: true }).fill('40');
+  await expect(quote).toContainText('This oath carries no coin tribute.');
+  await expect(quote).toContainText(`Each turn before expiry brings ${offering.amount} ${good}, up to ${39 * offering.amount}`);
+  await builder.getByRole('button', { name: 'Send offer', exact: true }).click();
+  await expect.poll(() => page.evaluate(() => window.__THEANDRIL__?.getSummary()?.diplomacy.clientOffers[0]?.terms)).toEqual({ giftCoin: 40, tributeCoin: 0, termTurns: 40 });
 });
 
 test('an accepted oath is visible to both realms, refuses war and survives a save', async ({ page }) => {

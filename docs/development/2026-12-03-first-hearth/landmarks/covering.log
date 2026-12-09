@@ -1,0 +1,16 @@
+
+Running 9 tests using 1 worker
+
+(node:20) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [gameplay] › tests/gameplay/landmarks.spec.ts:11:1 › select a landmark hex and read its name, story and yield in the hex inspector (2.7s)
+  ✓  2 [gameplay] › tests/gameplay/landmarks.spec.ts:40:1 › answer a landmark event from Realm affairs and read its coin in the treasury and the journal (2.4s)
+  ✓  3 [gameplay] › tests/gameplay/landmarks.spec.ts:85:3 › scout the Witness Stair, read its map silhouette and remember it on returning home (3.9s)
+  ✓  4 [gameplay] › tests/gameplay/landmarks.spec.ts:85:3 › scout the Drowned Causeway, read its map silhouette and remember it on returning home (4.3s)
+  ✓  5 [gameplay] › tests/gameplay/landmarks.spec.ts:139:1 › restoring spectator fog removes the revealed Witness Stair from the cached map (2.5s)
+  ✓  6 [gameplay] › tests/gameplay/resources-overview.spec.ts:40:1 › a generated grain deposit becomes paid worked grange art, produces stocks and sells through a saved narrow market (7.5s)
+  ✓  7 [gameplay] › tests/gameplay/resources-overview.spec.ts:92:1 › political overview and realm filters change only the map presentation, with an accessible narrow legend (2.0s)
+  ✓  8 [gameplay] › tests/gameplay/resources-overview.spec.ts:129:1 › political mode and a selected realm filter persist while an actual battle temporarily hides the map controls (3.1s)
+  ✓  9 [gameplay] › tests/gameplay/tile-footprints.spec.ts:126:1 › a previously scouted empty foreign field does not reveal its later improvement while zooming and inspecting fog (2.5s)
+
+  9 passed (31.8s)

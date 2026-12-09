@@ -1,0 +1,54 @@
+
+Running 3 tests using 1 worker
+
+(node:20) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [gameplay] › tests/gameplay/remembered-hearths.spec.ts:17:3 › send an envoy to Cinder March from a border report at 1440px (13.4s)
+(node:202) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 [gameplay] › tests/gameplay/remembered-hearths.spec.ts:17:3 › send an envoy to Ossary from a border report at 390px (9.2s)
+  ✓  3 [gameplay] › tests/gameplay/remembered-hearths.spec.ts:76:1 › sighting a hearth distinguishes it from the other hearths in border reports (10.9s)
+
+
+  1) [gameplay] › tests/gameplay/remembered-hearths.spec.ts:17:3 › send an envoy to Cinder March from a border report at 1440px 
+
+    Error: expect(locator).not.toContainText(expected) failed
+
+    Locator: getByRole('dialog', { name: 'Realm affairs', exact: true }).getByRole('group', { name: 'Cinder March', exact: true })
+    Expected substring: not "Your patronage offer awaits an answer"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "not toContainText" getByRole('dialog', { name: 'Realm affairs', exact: true }).getByRole('group', { name: 'Cinder March', exact: true }) with timeout 5000ms
+      - waiting for getByRole('dialog', { name: 'Realm affairs', exact: true }).getByRole('group', { name: 'Cinder March', exact: true })
+        - waiting for navigation to finish...
+        - navigated to "http://127.0.0.1:4173/"
+
+
+      69 |       await openRealmAffairs(page);
+      70 |     }
+    > 71 |     await expect(realm).not.toContainText('Your patronage offer awaits an answer');
+         |                             ^
+      72 |     await expect(realm).toContainText(`Your client until turn ${target.signed + 40}`);
+      73 |   });
+      74 | }
+        at /home/telephoneheater/Work/Theandril/tests/gameplay/remembered-hearths.spec.ts:71:29
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/theandril-envoy-focus/remembered-hearths-send-an-26a80-m-a-border-report-at-1440px-gameplay/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../tmp/theandril-envoy-focus/remembered-hearths-send-an-26a80-m-a-border-report-at-1440px-gameplay/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/theandril-envoy-focus/remembered-hearths-send-an-26a80-m-a-border-report-at-1440px-gameplay/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/theandril-envoy-focus/remembered-hearths-send-an-26a80-m-a-border-report-at-1440px-gameplay/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [gameplay] › tests/gameplay/remembered-hearths.spec.ts:17:3 › send an envoy to Cinder March from a border report at 1440px 
+  2 passed (35.6s)

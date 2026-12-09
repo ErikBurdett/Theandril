@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Observation } from '@theandril/sim';
+import { describeVictoryEvent, type Observation } from '@theandril/sim';
 import { RealmNavigation, RealmRegistry } from './realm-navigation';
 import { FactionArt } from './faction-art';
 import type { MapSelection } from './movement';
@@ -37,5 +37,8 @@ export function RealmRoster({ view, hash, registry, search, force, selection, ch
 }
 
 export function RealmJournal({ view, locate }: { view: Observation; locate: (cell: number) => void }) {
-  return <section className="chronicle"><h3>Recent campaign events</h3><p className="field-help">The latest {Math.min(16, view.events.length)} entries. A completed campaign unlocks the full history tome and technical log.</p><ol data-testid="chronicle">{view.events.slice(-16).reverse().map((event, index) => <li key={`${event.turn}-${index}`}><small>TURN {event.turn}</small>{event.message}{event.cell !== undefined && <button aria-label={`Locate event: ${event.message}`} onClick={() => { if (event.cell !== undefined) locate(event.cell); }}>Locate</button>}</li>)}</ol></section>;
+  return <section className="chronicle"><h3>Recent campaign events</h3><p className="field-help">The latest {Math.min(16, view.events.length)} entries. A completed campaign unlocks the full history tome and technical log.</p><ol data-testid="chronicle">{view.events.slice(-16).reverse().map((event, index) => {
+    const message = event.journalMessage ?? describeVictoryEvent(event);
+    return <li key={`${event.turn}-${index}`}><small>TURN {event.turn}</small>{message}{event.cell !== undefined && <button aria-label={`Locate event: ${message}`} onClick={() => { if (event.cell !== undefined) locate(event.cell); }}>Locate</button>}</li>;
+  })}</ol></section>;
 }

@@ -350,6 +350,12 @@
   packet [docs/development/2026-11-01-ai-surveys-first/](../2026-11-01-ai-surveys-first/README.md).
   Commit `07c58b6` is deployed and read back
   ([publication packet](../2026-11-01-publication-ai-surveys-first/README.md)).
+- Trade agreements, rules/save 83 ([ADR 0118](../../architecture/0118-trade-agreements.md)):
+  two realms at peace agree a thirty-turn term paying each the smaller
+  realm's hearths in coin, offered and answered from Realm affairs and by
+  the AI. Evidence packet
+  [docs/development/2026-11-01-trade/](../2026-11-01-trade/README.md);
+  roadmap library 155 delivered.
 
 ## Verified
 
@@ -482,6 +488,7 @@ other seeds 331 / 359, 288 / 284, 200 / 203, proxies 334 / 412 / 295 / 200.
 AI surveys first: unit 2,389 / 314 files, campaigns 57, build and the chronicles journey
 (pin 57 unmoved); headline 402 / 307 / 199, the other seeds 331 / 359, 288 / 284, 200 / 203,
 proxies 334 / 423 / 295 / 200; no course refuses an order any more.
+The first trade build passed 57 campaign tests, seven diplomacy journeys and the turn-53 chronicle. Seven unit fixtures failed in November and were repaired in December. [Original trade measurements and fixture repairs](../2026-11-01-trade/README.md)
 
 ## Left open
 

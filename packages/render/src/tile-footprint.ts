@@ -2,7 +2,7 @@
  * not change when a building is fitted into this inset. Units use another scale. */
 export const TILE_RADIUS = 29;
 export const TILE_ART_INSET = 2;
-export type TileArtworkRole = 'improvement' | 'village' | 'town' | 'city' | 'ruin';
+export type TileArtworkRole = 'improvement' | 'landmark' | 'village' | 'town' | 'city' | 'ruin';
 export interface TileBounds { x: number; y: number; width: number; height: number }
 export interface OpaqueGeometry {
   bounds: TileBounds;
@@ -25,7 +25,7 @@ export interface TileFootprint {
   canvasBounds?: TileBounds; boundsKind?: 'opaque-union' | 'canvas';
   horizontalExtent?: number; diagonalExtent?: number;
 }
-const CAPS: Readonly<Record<TileArtworkRole, number>> = { improvement: 30, village: 26, town: 30, city: 34, ruin: 28 };
+const CAPS: Readonly<Record<TileArtworkRole, number>> = { improvement: 30, landmark: 30, village: 26, town: 30, city: 34, ruin: 28 };
 /** Fraction of the usable hex support planes. Architectural silhouettes remain
  * different; progression expands their space instead of forcing equal shapes. */
 export const SETTLEMENT_FILL = Object.freeze({ village: .82, town: .92, city: 1 });
@@ -126,6 +126,7 @@ export function fitTileArtwork(native: { width: number; height: number }, pivot:
 
 export function tileArtworkRole(contentId: string): TileArtworkRole | undefined {
   if (contentId.startsWith('improvement.')) return 'improvement';
+  if (contentId.startsWith('landmark.')) return 'landmark';
   if (contentId === 'map.ruin') return 'ruin';
   if (contentId === 'settlement.village') return 'village';
   if (contentId === 'settlement.town') return 'town';

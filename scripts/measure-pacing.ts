@@ -1,8 +1,9 @@
 import { writeFileSync } from 'node:fs';
-import { applyCommand, createGame, getObservation, stateHashForVersion, type GameCommand, type GameState } from '../packages/sim/src/index';
+import { applyCommand, createGame, getObservation, stateHashForVersion, type GameCommand, type GameState, type Observation } from '../packages/sim/src/index';
 import { rulesVersion, withRules, type RulesVersion } from '../packages/sim/src/rules';
 import { planTurn } from '../packages/ai/src/index';
 import type { CampaignPace } from '../packages/content/src/index';
+import { trackClientTerms, trackDistantEnvoys, trackUnificationBids } from './unification-pacing';
 
 /** Local pacing measurement. Runs AI campaigns to their victory and reports the
  * turn each one ended on, so a rules or AI change can be judged against the
@@ -43,11 +44,17 @@ function play(entry: Case, rules?: RulesVersion) {
 }
 
 function playCampaign(state: GameState) {
+  const bids = trackUnificationBids();
+  const clientTerms = trackClientTerms(state);
+  const envoys = trackDistantEnvoys(state);
   let refused = 0, automaticRefusals = 0, theaterDispatches = 0, reinforcementPhases = 0, dispatchesToThreatenedHearths = 0;
   let patrolRouteAttempts = 0, patrolRouteRefusals = 0;
   const commands: Record<string, number> = {}, events: Record<string, number> = {};
-  const issue = (command: GameCommand): void => {
+  const issue = (command: GameCommand, view?: Observation): void => {
     const result = applyCommand(state, command);
+    bids.record(state, command, result);
+    clientTerms.record(command, result);
+    envoys.record(command, result, view);
     commands[command.type] = (commands[command.type] ?? 0) + 1;
     for (const event of result.events) {
       events[event.type] = (events[event.type] ?? 0) + 1;
@@ -71,8 +78,10 @@ function playCampaign(state: GameState) {
   };
   for (let round = 0; round < MAX_ROUNDS && !state.victory; round++) {
     for (const faction of state.factions) {
-      for (const command of planTurn(getObservation(state, faction.id))) {
-        issue(command);
+      const view = getObservation(state, faction.id);
+      bids.observe(view);
+      for (const command of planTurn(view)) {
+        issue(command, view);
         for (let decisions = 0; state.battle || state.pendingCapture; decisions++) {
           if (decisions >= 4) throw new Error('Pending tactical or capture decisions exceeded their bound.');
           if (state.battle) {
@@ -90,7 +99,7 @@ function playCampaign(state: GameState) {
     issue({ type: 'endTurn', factionId: state.turnOwnerId });
   }
   return { rulesVersion: rulesVersion(state), turn: state.turn, path: state.victory?.path ?? 'none', winner: state.victory?.factionId ?? null,
-    refused, automaticRefusals, theaterDispatches, reinforcementPhases, dispatchesToThreatenedHearths, patrolRouteAttempts, patrolRouteRefusals, depots: state.depots.length, stateHash: stateHashForVersion(state, rulesVersion(state)), commands, events };
+    refused, automaticRefusals, theaterDispatches, reinforcementPhases, dispatchesToThreatenedHearths, patrolRouteAttempts, patrolRouteRefusals, depots: state.depots.length, stateHash: stateHashForVersion(state, rulesVersion(state)), unificationBids: bids.summary(), clientTerms: clientTerms.summary(), distantEnvoys: envoys.summary(), commands, events };
 }
 
 const args = process.argv.slice(2);
@@ -100,7 +109,7 @@ const seeds = option('seeds')?.split(',').map(Number);
 const versions = option('rules')?.split(',').map(Number) as RulesVersion[] | undefined;
 if (args.some(arg => arg.startsWith('--') && !/^--(seeds|rules|json)=/.test(arg))
   || seeds?.some(seed => !Number.isInteger(seed) || seed < 0 || seed > 0xffff_ffff)
-  || versions?.some(version => version !== 33 && version !== 34 && version !== 35 && version !== 36 && version !== 37 && version !== 38 && version !== 39 && version !== 40 && version !== 41 && version !== 42 && version !== 43 && version !== 44 && version !== 45 && version !== 46 && version !== 47 && version !== 48 && version !== 49 && version !== 50 && version !== 51 && version !== 52 && version !== 53 && version !== 54 && version !== 55 && version !== 56 && version !== 57 && version !== 58 && version !== 59 && version !== 60 && version !== 61 && version !== 62 && version !== 63 && version !== 64 && version !== 65 && version !== 66 && version !== 67 && version !== 68 && version !== 69 && version !== 70 && version !== 71 && version !== 72 && version !== 73 && version !== 74 && version !== 75 && version !== 76 && version !== 77 && version !== 78 && version !== 79 && version !== 80 && version !== 81 && version !== 82)) throw new Error('Use --seeds=uint32,... --rules=33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82 (one or more versions) --json=path.');
+  || versions?.some(version => version !== 33 && version !== 34 && version !== 35 && version !== 36 && version !== 37 && version !== 38 && version !== 39 && version !== 40 && version !== 41 && version !== 42 && version !== 43 && version !== 44 && version !== 45 && version !== 46 && version !== 47 && version !== 48 && version !== 49 && version !== 50 && version !== 51 && version !== 52 && version !== 53 && version !== 54 && version !== 55 && version !== 56 && version !== 57 && version !== 58 && version !== 59 && version !== 60 && version !== 61 && version !== 62 && version !== 63 && version !== 64 && version !== 65 && version !== 66 && version !== 67 && version !== 68 && version !== 69 && version !== 70 && version !== 71 && version !== 72 && version !== 73 && version !== 74 && version !== 75 && version !== 76 && version !== 77 && version !== 78 && version !== 79 && version !== 80 && version !== 81 && version !== 82 && version !== 83)) throw new Error('Use --seeds=uint32,... --rules=33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83 (one or more versions) --json=path.');
 const selected = requested.length === 0 ? CASES.filter(entry => entry.name === 'headline')
   : requested.includes('all') ? CASES
     : CASES.filter(entry => requested.includes(entry.name) || requested.includes(entry.name.replace('headline-', '')));

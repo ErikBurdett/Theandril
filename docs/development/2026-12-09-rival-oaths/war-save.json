@@ -1,0 +1,46 @@
+{
+  "before": "d691d5cd",
+  "after": "62ecea8e",
+  "restoredHash": "62ecea8e",
+  "trades": [
+    {
+      "id": "deal.546",
+      "parties": [
+        "faction.ashen_compact",
+        "faction.glass_tide"
+      ],
+      "proposerId": "faction.ashen_compact",
+      "startedTurn": 128,
+      "expiresTurn": 158,
+      "coin": 3
+    },
+    {
+      "id": "deal.578",
+      "parties": [
+        "faction.ashen_compact",
+        "faction.reedbound_council"
+      ],
+      "proposerId": "faction.reedbound_council",
+      "startedTurn": 138,
+      "expiresTurn": 168,
+      "coin": 4
+    }
+  ],
+  "nextRound": {
+    "hash": "e7e50ce6",
+    "tradeEvents": [
+      {
+        "turn": 140,
+        "factionId": "faction.ashen_compact",
+        "type": "trade_ended",
+        "message": "The war between Ashen Compact and Reedbound Council ended their trade agreement."
+      },
+      {
+        "turn": 140,
+        "factionId": "faction.reedbound_council",
+        "type": "trade_ended",
+        "message": "The war between Ashen Compact and Reedbound Council ended their trade agreement."
+      }
+    ]
+  }
+}
