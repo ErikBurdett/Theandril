@@ -74,7 +74,7 @@ describe('the source-backed roadmap contract', () => {
     expect(empire.delivered.join(' ')).toContain('Where it stands resolves the latest army position');
     expect(empire.delivered.join(' ')).toContain('preserving the order and its Clear control');
     expect(pacing.status).toBe('in-progress');
-    expect(roadmapItems.reduce((count, item) => count + item.delivered.length, 0)).toBe(155);
+    expect(roadmapItems.reduce((count, item) => count + item.delivered.length, 0)).toBe(157);
     expect(roadmapItems.reduce((count, item) => count + item.remaining.length, 0)).toBe(49);
   });
   it('records the bounded registry workflow without closing mature-realm acceptance', () => {
@@ -141,9 +141,10 @@ describe('the source-backed roadmap contract', () => {
     }
   });
   it('records current supply and pacing without completing a wider system or gate', () => {
-    expect(roadmapSnapshot).toMatchObject({ date: '2026-10-26', revision: 'cfd660c1b20bf5e0f1966fa69c8efb4e2b1acab5', rules: 37 });
+    expect(roadmapSnapshot).toMatchObject({ date: '2026-12-09', revision: '1357f7a8d34a55766f7da5a71ba3b65acdb1046c', rules: 83 });
     const supply = roadmapItems.find(item => item.id === 'supply-and-trade')!;
     expect(supply).toMatchObject({ stage: 'current-work', status: 'in-progress' });
+    expect(supply.delivered.join(' ')).toContain('trade ends before either is paid');
     expect(supply.delivered.join(' ')).toContain('eight turns of provisions');
     expect(supply.delivered.join(' ')).toContain('paid bilateral access to one observed foreign hearth or harbor');
     expect(supply.remaining.join(' ')).toContain('taxation');
@@ -152,7 +153,7 @@ describe('the source-backed roadmap contract', () => {
     expect(pacing.delivered.join(' ')).toContain('234 at Standard, 342 at Long and 379 at Epic');
     expect(pacing.delivered.join(' ')).toContain('Standard 233/211/225, Long 311/312/309 and Epic 349/367/373');
     expect(pacing.delivered.join(' ')).toContain('Current campaigns make no supply requests');
-    expect(pacing.remaining.join(' ')).toContain('DH-021 remains open');
+    expect(pacing.remaining.join(' ')).toContain('Epic pacing spread tracked as DH-048');
     expect(pacing.delivered.join(' ')).toContain('Standard 219/194/201, Long 329/309/287 and Epic 374/332/327');
     expect(roadmapGates).toHaveLength(15);
     expect(roadmapGates.every(gate => gate.status === 'in-progress' || gate.status === 'pending')).toBe(true);
@@ -199,7 +200,7 @@ describe('the source-backed roadmap contract', () => {
     for (const claim of ['one to five existing construction/recruitment items', 'up to 128 owned hearths', 'preserves its paid prefix and leaves it selected for correction', 'at most 640 attempts', 'Up to 24 named production templates', 'Apply remains the paid action', 'never enter campaign saves or exports', 'failed preference storage leaves direct editing and production usable']) expect(delivered, claim).toContain(claim);
     for (const claim of ['broader governor decisions', 'broader theater strategy', 'mobile escorts', 'reusable army order templates', 'representative organically developed mature campaigns']) expect(remaining, claim).toContain(claim);
     expect(empire.evidence.some(link => link.path === 'docs/development/2026-09-26-production-sequences/README.md')).toBe(true);
-    expect(roadmapItems.reduce((count, item) => count + item.delivered.length, 0)).toBe(155);
+    expect(roadmapItems.reduce((count, item) => count + item.delivered.length, 0)).toBe(157);
     expect(roadmapItems.reduce((count, item) => count + item.remaining.length, 0)).toBe(49);
     expect(roadmapCounts(roadmapItems)).toEqual({ completed: 6, 'in-progress': 14, pending: 3 });
     expect(roadmapGates).toHaveLength(15);

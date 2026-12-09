@@ -5,6 +5,7 @@ export type DispatchSection = {
   title: string;
   paragraphs: string[];
   bullets?: string[];
+  campaign?: { path: string; label: string };
   image?: string;
 };
 export type Dispatch = {

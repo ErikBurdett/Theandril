@@ -2,9 +2,9 @@
 
 The public game is served at [erikburdett.github.io/Theandril](https://erikburdett.github.io/Theandril/). GitHub Pages is configured with **GitHub Actions** as its source and HTTPS enabled. It hosts the static single-player/AI-watch client and its simulation worker; there is no multiplayer server or cloud save service.
 
-Every push to `master` runs [Publish development demo to Pages](../.github/workflows/pages.yml). The workflow installs the locked dependencies with Node 22 and the repository's pinned pnpm, checks types/lint/content and asset-integrity tests, builds the actual Pages base path, and runs the production browser suite against that bundle (currently 27 scenarios covering the game and public site). Only the verified `apps/web/dist` artifact is published. No secrets, source art, review gallery or development Art Lab is deployed. Actions are pinned to reviewed full commit SHAs; only the deployment job receives Pages-write and OIDC permissions. A failed build/smoke leaves the previous successful site intact.
+Every push to `master` runs [Publish development demo to Pages](../.github/workflows/pages.yml). The workflow uses Node 22 and the pinned pnpm version to install locked dependencies, typecheck, regenerate the journal change feed from Git history and build the Pages subpath. The deployment job publishes `apps/web/dist`. Only that job receives Pages-write and OIDC permissions. The independent [Verify build workflow](../.github/workflows/verify.yml) also checks types and the production build.
 
-This is explicitly a development demo. The independent full [verification workflow](../.github/workflows/verify.yml) remains enabled and unchanged. Its existing contact and long-campaign performance failures are not waived or hidden by the deployment gate; consult [implementation status](IMPLEMENTATION_STATUS.md) before describing the game as release-ready.
+Run the local checks for the changed features before publishing. The [testing guide](TESTING.md) defines the browser checkpoints. The readback below verifies the live deployment.
 
 ## Build and verify locally
 
@@ -27,7 +27,7 @@ An unset `VITE_BASE_PATH` retains `/` for localhost/root hosting. Turbo includes
 
 ## Developer journal
 
-The game links to the [developer journal](https://erikburdett.github.io/Theandril/updates/) at `updates/`. It is a separate HTML entrypoint in the same Vite build and Pages artifact: readers do not need to start a campaign or load the simulation to review updates. Internal links and image URLs use the configured Pages base; both the journal and the game must pass the production smoke before the artifact is uploaded. See [the dispatch authoring/review contract](updates/CONTRIBUTING.md).
+The game links to the [developer journal](https://erikburdett.github.io/Theandril/updates/) at `updates/`. It is a separate HTML entrypoint in the same Vite build and Pages artifact: readers do not need to start a campaign or load the simulation to review updates. Internal links and image URLs use the configured Pages base; the journal and game share one publication revision. See [the dispatch authoring/review contract](updates/CONTRIBUTING.md).
 
 ## Update, inspect or recover
 

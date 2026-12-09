@@ -1,4 +1,5 @@
 import type { Dispatch } from './types';
+import { rivalOathsDispatch } from './rival-oaths-dispatch';
 import { reinforcementLogisticsDispatch } from './reinforcement-logistics';
 import { productionSequencesDispatch } from './production-sequences';
 import { groupTravelDispatch } from './group-travel';
@@ -18,6 +19,7 @@ import { landCommissionsDispatch } from './land-commissions-dispatch';
 export const sourceRevision = '8b3b8c148b7e8ee3689001210033fee7a1b8a6ef';
 export const repository = 'https://github.com/ErikBurdett/Theandril';
 const entries: Dispatch[] = [
+  rivalOathsDispatch,
   groupLandCommissionsDispatch,
   landCommissionsDispatch,
   workerStewardshipDispatch,
